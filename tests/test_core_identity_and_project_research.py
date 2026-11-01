@@ -92,7 +92,7 @@ class CoreIdentityTests(unittest.TestCase):
             research_section,
         )
         self.assertIn(
-            r"E:\Work\BaiduSyncdisk\Code\Example",
+            r"E:\Code\Example",
             research_section,
         )
         self.assertIn("项目解决什么问题、用户得到什么、什么时候有用", PROJECT_RESEARCH_TEXT)
@@ -157,7 +157,7 @@ class CoreIdentityTests(unittest.TestCase):
         self.assertIn("scripts/extract_project_archive.ps1", research_section)
         self.assertIn("-DestinationRoot <目标根>", research_section)
         self.assertIn(
-            r"E:\Work\BaiduSyncdisk\Code\Example",
+            r"E:\Code\Example",
             research_section,
         )
 

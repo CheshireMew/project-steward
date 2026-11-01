@@ -814,11 +814,11 @@ class MergedCapabilityTests(unittest.TestCase):
         )
         self.assertNotIn(".project-steward-extracted", script_text)
         self.assertNotIn(
-            r"E:\Work\BaiduSyncdisk\Code\Example",
+            r"E:\Code\Example",
             script_text,
         )
         self.assertIn(
-            r"E:\Work\BaiduSyncdisk\Code\Example",
+            r"E:\Code\Example",
             research_section,
         )
         self.assertIn("-DestinationRoot <目标根>", research_section)
