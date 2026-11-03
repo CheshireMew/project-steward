@@ -7,7 +7,7 @@
 <h1 align="center">Project Steward</h1>
 
 <p align="center">
-  <strong>一个帮助你研究和审计项目、预防返工、修复根因，并改善界面设计与使用体验的 Agent Skill。</strong>
+  <strong>一个帮助你研究和审计项目、预防返工、修复根因，并治理开发与发布的 Agent Skill。</strong>
 </p>
 
 <p align="center">
@@ -29,17 +29,13 @@
 
 <!-- readme-header:end -->
 
-Project Steward 是一个由兼容 Agent 使用的项目治理 Skill。把仓库、实施计划、界面问题或一次任务的完整过程交给它，可以研究项目、核对完成度、设计和优化界面、预防返工、修复跨层问题，并整理开发与发布所需的配套工作。
+Project Steward 是一个由兼容 Agent 使用的项目治理 Skill。把仓库、实施计划或一次任务的完整过程交给它，可以研究项目、核对完成度、预防返工、修复跨层问题，并整理开发与发布所需的配套工作。
 
 > 检查、审计、诊断和复盘默认只读；明确要求实施后才修改对应内容。普通业务功能和单个函数问题仍按正常开发任务处理。
 
+界面审查、设计、美化、交互打磨和实际画面验收已拆分为独立 Skill `$ui-craft`。项目综合审计将界面专项交给它，README 与 GitHub 主页视觉继续由 Project Steward 负责。
+
 ## 它能帮你完成什么
-
-### 设计、美化和改善界面体验
-
-从零设计界面、调整视觉方向，或打磨已有产品的布局、字体、配色、信息层级、组件、交互和动效。它也能依据参考界面重建页面，统一多页面的设计系统，并处理桌面窗口、响应式布局和本地文件工作区的体验问题。
-
-检查会结合相关页面、窗口和主要状态，找出影响美观、理解和操作的问题。获准实施后，从实际入口核对最终画面和连续操作，区分代码已修改、画面已验收和使用体验已检查。方法见[产品体验与界面治理](./references/product-experience-governance.md)。
 
 ### 看懂项目，核对计划与实际完成度
 
@@ -74,9 +70,6 @@ Project Steward 是一个由兼容 Agent 使用的项目治理 Skill。把仓库
 
 | 你想做什么 | 请求示例 |
 | --- | --- |
-| 优化界面 | 使用 $project-steward 优化这个项目的界面和使用体验，改善布局、视觉层级、组件和交互，并检查实际画面与主要操作。 |
-| 从零设计 | 使用 $project-steward 为这个产品设计界面，先给出结构和视觉方向供我选择。 |
-| 重建参考界面 | 使用 $project-steward 按这个参考界面重建页面，并对照实际运行结果检查差异。 |
 | 看懂或治理一个仓库 | 使用 $project-steward 看懂这个仓库，解释用途、架构和运行方式；另外评估哪些能力值得复用。 |
 | 核对实施计划 | 使用 $project-steward 对照这份计划检查项目，列出已完成、漏做和仍未验证的事项。 |
 | 全面审计 | 使用 $project-steward 全面检查这个项目，按用户影响和风险给出治理方案。 |
@@ -152,7 +145,7 @@ python -m unittest discover -s tests -v
 检查本页 README（其它语言使用对应页面列出的命令）：
 
 ~~~powershell
-python scripts/audit_readme.py README.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language zh-CN --project-name "Project Steward" --tagline "一个帮助你研究和审计项目、预防返工、修复根因，并改善界面设计与使用体验的 Agent Skill。" --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md
+python scripts/audit_readme.py README.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language zh-CN --project-name "Project Steward" --tagline "一个帮助你研究和审计项目、预防返工、修复根因，并治理开发与发布的 Agent Skill。" --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md
 ~~~
 
 ## Star History

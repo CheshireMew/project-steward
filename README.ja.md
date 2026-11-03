@@ -7,7 +7,7 @@
 <h1 align="center">Project Steward</h1>
 
 <p align="center">
-  <strong>プロジェクトの調査・監査、手戻りの予防、根本原因の修正、UI デザインと使いやすさの改善を支援する Agent Skill。</strong>
+  <strong>プロジェクトの調査・監査、手戻りの予防、根本原因の修正、開発と公開の管理を支援する Agent Skill。</strong>
 </p>
 
 <p align="center">
@@ -29,17 +29,13 @@
 
 <!-- readme-header:end -->
 
-Project Steward は、対応する Agent が利用するプロジェクトガバナンス用の Skill です。リポジトリ、実装計画、UI の問題、タスクの全履歴を渡すことで、調査、完成度の確認、UI 設計・改善、手戻りの予防、複数層の不具合修正、開発・公開に必要な整理を依頼できます。
+Project Steward は、対応する Agent が利用するプロジェクトガバナンス用の Skill です。リポジトリ、実装計画、タスクの全履歴を渡すことで、調査、完成度の確認、手戻りの予防、複数層の不具合修正、開発・公開に必要な整理を依頼できます。
 
 > 検査、監査、診断、振り返りは既定で読み取り専用です。実装を明示的に依頼した場合に、該当範囲を変更します。通常の機能実装や単一関数の質問は通常の開発タスクとして扱います。
 
+UI の確認、設計、見た目と操作性の改善、実画面の検証は、独立した Skill `$ui-craft` に移行しました。総合監査では UI 専門作業を引き渡し、README と GitHub ホームページの視覚表現は引き続き Project Steward が担当します。
+
 ## できること
-
-### UI の設計・見た目・使いやすさを改善する
-
-ゼロからの UI 設計、視覚的な方向性の変更、既存製品のレイアウト、書体、配色、情報階層、コンポーネント、操作、アニメーションの調整に対応します。参考 UI の再構築、複数ページのデザインシステム統一、デスクトップウィンドウ、レスポンシブ表示、ローカルファイルを扱う画面の改善も対象です。
-
-関連ページ、ウィンドウ、主要状態を確認し、見た目、理解、操作を妨げる問題を調べます。実装が承認された後は、実際の入口から最終画面と連続操作を確認し、コード変更済み、画面検証済み、使用感確認済みを区別します。[製品体験と UI の方法](./references/product-experience-governance.md)を参照してください。
 
 ### プロジェクトを理解し、計画と完成度を照合する
 
@@ -74,9 +70,6 @@ Project Steward は、対応する Agent が利用するプロジェクトガバ
 
 | 目的 | 依頼例 |
 | --- | --- |
-| UI 改善 | $project-steward でこのプロジェクトのレイアウト、情報階層、コンポーネント、操作を改善し、実際の画面と主要操作を確認してください。 |
-| 新規設計 | $project-steward でこの製品の UI を設計し、まず構造と視覚的な方向性を選べるように提示してください。 |
-| 参考 UI の再構築 | $project-steward でこの参考 UI を再構築し、実行結果との差を確認してください。 |
 | リポジトリの理解 | $project-steward でこのリポジトリの目的、構造、動かし方を説明し、再利用に値する能力も別途評価してください。 |
 | 計画の確認 | $project-steward で実装計画と照合し、完了、漏れ、未検証の項目を示してください。 |
 | 総合監査 | $project-steward でプロジェクト全体を確認し、利用者への影響とリスク順に改善案を示してください。 |
@@ -152,7 +145,7 @@ python -m unittest discover -s tests -v
 この README を確認します。他の言語は各ページに記載されたコマンドを使います。
 
 ~~~powershell
-python scripts/audit_readme.py README.ja.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language ja --project-name "Project Steward" --tagline "プロジェクトの調査・監査、手戻りの予防、根本原因の修正、UI デザインと使いやすさの改善を支援する Agent Skill。" --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md
+python scripts/audit_readme.py README.ja.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language ja --project-name "Project Steward" --tagline "プロジェクトの調査・監査、手戻りの予防、根本原因の修正、開発と公開の管理を支援する Agent Skill。" --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md
 ~~~
 
 ## Star History

@@ -281,70 +281,25 @@ class ProjectTemplateTests(unittest.TestCase):
             self.assertTrue(inspected["git"]["exact_root"])
             self.assertEqual("project-root", inspected["git"]["branch"])
 
-    def test_design_context_selects_product_ui_and_real_consumer_reads_it(
-        self,
-    ) -> None:
-        with tempfile.TemporaryDirectory(
-            prefix="project-steward-product-ui-"
-        ) as temporary:
+    def test_design_context_selects_product_ui_and_real_consumer_reads_it(self):
+        with tempfile.TemporaryDirectory(prefix='project-steward-product-ui-') as temporary:
             project = Path(temporary)
-            (project / "docs").mkdir()
-            (project / "docs" / "DESIGN.md").write_text(
-                "# Product interface\n", encoding="utf-8"
-            )
-
-            _, inspected = run_tool("inspect", project)
-            assert inspected is not None
-            self.assertEqual(
-                ["base", "product-ui"],
-                inspected["suggested_templates"],
-            )
-
-            _, adopted = run_tool("adopt", project)
-            assert adopted is not None
-            self.assertEqual(
-                ["base", "product-ui"],
-                adopted["templates"],
-            )
-            checks = {
-                item["id"]: item
-                for item in adopted["verification"]["checks"]
-            }
-            self.assertEqual(
-                "pass",
-                checks["ui-product-surface-contract"]["status"],
-            )
-            manual_ids = {
-                item["id"]
-                for item in adopted["verification"]["manual_verification"]
-            }
-            self.assertIn("ui-primary-task-visible-chain", manual_ids)
-            self.assertIn("ui-interface-use-quality-chain", manual_ids)
-
-            _, verified = run_tool("verify", project)
-            assert verified is not None
-            self.assertEqual("passed", verified["verification"]["status"])
-            self.assertIn(
-                "ui-visible-verification",
-                {
-                    item["id"]
-                    for item in verified["verification"]["checks"]
-                },
-            )
-            self.assertIn(
-                "ui-optional-capability-disclosure",
-                {
-                    item["id"]
-                    for item in verified["verification"]["checks"]
-                },
-            )
-            self.assertIn(
-                "ui-interface-use-quality",
-                {
-                    item["id"]
-                    for item in verified["verification"]["checks"]
-                },
-            )
+            (project / 'docs').mkdir()
+            (project / 'docs' / 'DESIGN.md').write_text('# Product interface\n', encoding='utf-8')
+            (_, inspected) = run_tool('inspect', project)
+            self.assertEqual(['base', 'product-ui'], inspected['suggested_templates'])
+            (_, adopted) = run_tool('adopt', project)
+            self.assertEqual(['base', 'product-ui'], adopted['templates'])
+            checks = {item['id']: item for item in adopted['verification']['checks']}
+            self.assertEqual('pass', checks['ui-craft-interface-owner']['status'])
+            profile = json.loads((project / '.project-steward' / 'project.json').read_text(encoding='utf-8'))
+            self.assertEqual('ui-craft', profile['decisions']['interface_skill'])
+            manual = {item['id']: item for item in adopted['verification']['manual_verification']}
+            self.assertIn('ui-craft-interface-review', manual)
+            self.assertIn('$ui-craft', ' '.join(manual['ui-craft-interface-review']['steps']))
+            (_, verified) = run_tool('verify', project)
+            self.assertEqual('passed', verified['verification']['status'])
+            self.assertIn('ui-craft-interface-review', {item['id'] for item in verified['verification']['manual_verification']})
 
     def test_local_file_workspace_is_explicit_and_consumed_as_a_capability(
         self,
@@ -459,7 +414,7 @@ class ProjectTemplateTests(unittest.TestCase):
                 for item in adopted["verification"]["manual_verification"]
             }
             self.assertIn("desktop-window-visual-chain", manual_ids)
-            self.assertIn("ui-primary-task-visible-chain", manual_ids)
+            self.assertIn("ui-craft-interface-review", manual_ids)
             self.assertIn("tauri-windows-shell-runtime", manual_ids)
 
             config_path = project / "src-tauri" / "tauri.conf.json"

@@ -7,7 +7,7 @@
 <h1 align="center">Project Steward</h1>
 
 <p align="center">
-  <strong>An Agent Skill for project research and audits, preventing rework, fixing root causes, and improving UI design and usability.</strong>
+  <strong>An Agent Skill for project research and audits, preventing rework, fixing root causes, and governing development and publication.</strong>
 </p>
 
 <p align="center">
@@ -29,17 +29,13 @@
 
 <!-- readme-header:end -->
 
-Give a compatible Agent this Skill and a repository, plan, UI problem, or task history. Project Steward supports research, delivery audits, UI design, rework prevention, root-cause fixes, and project publication.
+Give a compatible Agent this Skill and a repository, plan, or task history. Project Steward supports research, delivery audits, rework prevention, root-cause fixes, and project publication.
 
 > Checks, audits, diagnoses, and reviews are read-only by default. Explicit implementation requests authorize changes to the corresponding scope. Ordinary feature work and single-function questions remain normal development tasks.
 
+Interface review, design, visual polish, interaction, and visible-result verification now belong to the independent `$ui-craft` Skill. Project audits hand interface work to it; README and GitHub homepage visuals remain with Project Steward.
+
 ## What it helps you accomplish
-
-### Design and improve interfaces and usability
-
-Design or refine layout, typography, color, hierarchy, components, interaction, and motion. Rebuild reference interfaces, align design systems, and improve desktop windows, responsive layouts, and local file workspaces.
-
-Review relevant pages, windows, and states. After approved implementation, check actual visuals and continuous use; report implementation, visual verification, and usability separately. See [product experience and interface governance](./references/product-experience-governance.md).
 
 ### Understand a project and audit delivery
 
@@ -74,9 +70,6 @@ Start each request with **Use $project-steward**, then provide the project or ma
 
 | Intent | Example request |
 | --- | --- |
-| Improve an interface | improve this project's UI and usability, including layout, hierarchy, components, and interactions; check the actual visuals and main operations. |
-| Design from scratch | design this product's interface. Present structure and visual directions for me to choose first. |
-| Rebuild a reference | rebuild this reference interface and compare it with the running result. |
 | Understand or govern a repository | explain this repository's purpose, architecture, and operation, and separately assess which capabilities are worth adopting. |
 | Audit a plan | compare this project with the implementation plan and list completed, missing, and unverified work. |
 | Audit a project | review this project comprehensively and prioritize improvements by user impact and risk. |
@@ -152,7 +145,7 @@ python -m unittest discover -s tests -v
 Check this README (use the command on each translated page for that language):
 
 ~~~powershell
-python scripts/audit_readme.py README.en.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language en --project-name "Project Steward" --tagline "An Agent Skill for project research and audits, preventing rework, fixing root causes, and improving UI design and usability." --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md
+python scripts/audit_readme.py README.en.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language en --project-name "Project Steward" --tagline "An Agent Skill for project research and audits, preventing rework, fixing root causes, and governing development and publication." --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md
 ~~~
 
 ## Star History

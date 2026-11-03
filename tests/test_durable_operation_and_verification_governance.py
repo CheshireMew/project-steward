@@ -18,7 +18,6 @@ REMEDIATION_TEXT = read("references/root-cause-remediation.md")
 STRUCTURED_TEXT = read("references/structured-data-boundary.md")
 DESKTOP_TEXT = read("references/desktop-app-governance.md")
 DESKTOP_TEXT += read("references/desktop-window-lifecycle-and-verification.md")
-IMPLEMENTATION_TEXT = read("references/implementation-review.md")
 AGENT_TEXT = read("agents/openai.yaml")
 
 PREVENTION_TEXT += "".join(
@@ -30,7 +29,6 @@ PREVENTION_TEXT += "".join(
     )
 )
 REMEDIATION_TEXT += read("references/root-cause-verification-and-closure.md")
-IMPLEMENTATION_TEXT += read("references/implementation-review-visual-evidence.md")
 
 
 class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
@@ -556,27 +554,10 @@ class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
                 self.assertIn(fragment, REMEDIATION_TEXT)
 
     def test_real_acceptance_uses_low_disruption_inputs(self) -> None:
-        for fragment in (
-            "最低扰动输入",
-            "静音或不可听输入",
-            "不得用持续刺耳的测试音",
-            "立即停止本次启动的准确生产者",
-        ):
+        for fragment in ('最低扰动输入', '静音或不可听输入', '不得用持续刺耳的测试音', '立即停止本次启动的准确生产者'):
             with self.subTest(fragment=fragment):
-                self.assertIn(
-                    fragment,
-                    PREVENTION_TEXT + DESKTOP_TEXT + IMPLEMENTATION_TEXT,
-                )
+                self.assertIn(fragment, PREVENTION_TEXT + DESKTOP_TEXT)
 
-    def test_visible_actions_and_fresh_evidence_are_required(self) -> None:
-        for fragment in (
-            "行动区必须保持可达",
-            "重新查询当前元素",
-            "不能拼接修改前的完整报告与修改后的局部截图",
-            "测试驱动冻结后运行",
-        ):
-            with self.subTest(fragment=fragment):
-                self.assertIn(fragment, IMPLEMENTATION_TEXT)
 
     def test_run_evidence_consumers_bind_explicit_run_identities(self) -> None:
         ordered = (
@@ -620,7 +601,7 @@ class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
             SKILL_TEXT,
         )
         self.assertIn(
-            "治理项目变更、根因、README、仓库发布与可迁移经验",
+            "治理项目研究与审计、变更预防、根因、目录、README、运行环境和仓库发布",
             AGENT_TEXT,
         )
         self.assertIn(

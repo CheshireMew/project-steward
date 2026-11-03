@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "2.6.0",
+  "catalog_version": "3.0.0",
   "profile_path": ".project-steward/project.json",
   "layer_order": [
     "base",
@@ -20,10 +20,10 @@
       "sha256": "a42635dee95b576c75a1eb2b0429cd2d794449edf615f26c8afd0f4d15a03cab"
     },
     "product-ui": {
-      "version": "1.2.0",
+      "version": "2.0.0",
       "layer": "surface",
       "path": "templates/product-ui.json",
-      "sha256": "14239f18e738840c1c375863a1bfc238fdd97cd7435767a8dafc9727339ad9fc"
+      "sha256": "fe6b03579c4a8411c8f594cb58fe430db71c526a13b1b10f8e917bbb6c9e6433"
     },
     "desktop-app": {
       "version": "2.0.0",

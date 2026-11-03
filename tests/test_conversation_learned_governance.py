@@ -348,35 +348,13 @@ class ConversationLearnedGovernanceTests(unittest.TestCase):
         self.assertIn("不能借原来的“全部”持续扩张实现", section)
 
 
-    def test_comprehensive_ui_audit_uses_surface_and_journey_inventories(
-        self,
-    ) -> None:
-        ui_section = PROJECT_AUDIT_TEXT.split(
-            "## 7. 审计用户界面与完整体验",
-            1,
-        )[1].split("## 8. 审计性能、资源与规模", 1)[0]
-        for fragment in (
-            "product-experience-governance.md",
-            "ux-design.md",
-            "interface-experience-quality.md",
-            "implementation-review.md",
-            "后端、CLI 和库项目不检查不存在的 GUI",
-            "仍审计各自真实入口的可发现性、反馈、错误理解和完整用户旅程",
-            "全部窗口、页面、延迟面板、菜单、对话框、覆盖层",
-            "逐项绑定到顶层窗口创建者",
-            "外壳证据身份",
-            "只有 `content-only` 截图",
-            "界面维度最多标为部分审查",
-            "不能由其它窗口或测试代为背书",
-            "从首次启动到核心结果建立用户旅程清单",
-            "初始、空、加载、进行中、成功、失败、禁用、离线、取消和恢复状态",
-            "鼠标、触摸、键盘、快捷键和焦点顺序",
-            "截图必须实际打开并按目标显示比例检查",
-            "审查覆盖仍可完成",
-            "视觉高级感、真实交互和运行状态只能标为待运行验证",
-        ):
-            with self.subTest(fragment=fragment):
-                self.assertIn(fragment, ui_section)
+    def test_comprehensive_ui_audit_uses_surface_and_journey_inventories(self):
+        section = PROJECT_AUDIT_TEXT.split('## 7. 审计用户界面与完整体验', 1)[1].split('## 8. 审计性能、资源与规模', 1)[0]
+        self.assertIn('$ui-craft', section)
+        self.assertIn('不维护第二套界面检查清单', section)
+        self.assertIn('发现、用户影响、证据与未验证边界', section)
+        self.assertIn('后端、CLI 和库项目不检查不存在的 GUI', section)
+        self.assertIn('待专项审查或待运行验证', section)
 
     def test_learning_layers_common_paths_and_special_dimensions(self) -> None:
         for fragment in (
@@ -585,33 +563,14 @@ class ConversationLearnedGovernanceTests(unittest.TestCase):
                 self.assertIn(fragment, PREVENTION_TEXT)
 
 
-    def test_behavior_baseline_separates_intent_current_state_and_history(
-        self,
-    ) -> None:
-        for fragment in (
-            "完整性不等于当前权威性",
-            "目标意图、当前实现还是历史原因",
-            "Git 提交、旧截图和旧方案只证明其历史时点",
-            "不能从旧 Git、过期测试或一次稳定截图补造产品意图",
-            "目标行为基线、来源角色与适用状态",
-        ):
+    def test_behavior_baseline_separates_intent_current_state_and_history(self) -> None:
+        for fragment in ('完整性不等于当前权威性', '目标意图、当前实现还是历史原因', 'Git 提交、旧截图和旧方案只证明其历史时点', '不能从旧 Git、过期测试或一次稳定截图补造产品意图', '目标行为基线、来源角色与适用状态'):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, LEARNING_TEXT)
-
-        for fragment in (
-            "本轮正在回答：目标意图 / 当前实现 / 历史原因",
-            "不能先按旧 Git 或过期测试实施",
-            "禁止闪现、空白、重叠、回跳或重放的中间状态",
-            "最终画面正确不能证明启动过程",
-        ):
+        for fragment in ('本轮正在回答：目标意图 / 当前实现 / 历史原因', '不能先按旧 Git 或过期测试实施', '禁止闪现、空白、重叠、回跳或重放的中间状态', '最终画面正确不能证明启动过程'):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, PREVENTION_TEXT)
-
-        self.assertIn("当前运行结果与目标冲突时", REMEDIATION_TEXT)
-        self.assertIn(
-            "不在产品体验路径另建一套来源真源",
-            PRODUCT_EXPERIENCE_TEXT,
-        )
+        self.assertIn('当前运行结果与目标冲突时', REMEDIATION_TEXT)
 
     def test_reference_implementations_are_adopted_at_mechanism_level(self) -> None:
         for fragment in (

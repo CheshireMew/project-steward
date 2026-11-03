@@ -1,6 +1,6 @@
 ---
 name: project-steward
-description: "从项目过程与结果提炼治理方法并在明确要求时自我进化；按实施计划审计完成度，研究整理仓库，预防返工，沿根因修复跨层缺陷，治理架构、目录职责、用户链、UI/UX、文档、日志、环境与发布。Use for project-history learning/evolution; audit a plan or repository; understand or organize a codebase; inspect external-tool compatibility, durable operations, and project governance. Excludes isolated function, security, dependency, CI, or monitoring-only work."
+description: "从项目过程与结果提炼治理方法并在明确要求时自我进化；按实施计划审计完成度，研究整理仓库，预防返工，沿根因修复跨层缺陷，治理架构、目录职责、用户链、文档、日志、环境与发布。Use for project-history learning/evolution; audit a plan or repository; understand or organize a codebase; inspect external-tool compatibility, durable operations, and project governance. Excludes isolated function, security, dependency, CI, or monitoring-only work."
 ---
 
 # Project Steward
@@ -19,7 +19,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 6. 盘点或整理项目目录，判断真实使用、生成状态、忽略、移动、归档与删除边界：项目目录治理。
 7. 建立、采用、升级或检查项目模板：项目基线与模板。
 8. 把稳定默认写入模板：模板演进。
-9. 定义、审查、设计、重建、实施或验收产品体验、UI/UX、界面美观度与使用质感：产品体验与界面治理。
+9. 独立的界面审查、设计、美化、交互和画面验收：交给 `$ui-craft`；本 Skill 负责项目级影响与治理。
 10. 审计、重写 README 或制作 GitHub 主页视觉：README 与主页。
 11. 治理项目日志、LLM 记录、长期记忆、TTS 或日志查看结果：人性化日志。
 12. 初始化 Git、创建仓库、提交、推送、改变可见性或验证远端：仓库建立与发布。
@@ -84,7 +84,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 - 面向外部 Agent 新建项目 CLI：`references/agent-facing-cli-governance.md`；JSON 合同及解析、容量、原子分片、重放游标或歧义：`references/structured-data-boundary.md`
 - 模型参与任务判断、状态表达、运行时事件或结构化回复，需要核对消息来源、角色、路由、线请求与呈现职责：`references/model-mediated-operation-governance.md`
 - 源码一次性分叉、生态吸收，或持续同步上游且可能修改上游所有路径：`references/source-fork-and-ecosystem-adoption.md`；实际复制代码时同时读取 `references/license-governance.md`
-- 产品体验或界面：`references/product-experience-governance.md`；设计或交互再读 `references/ux-design.md`
+- 改动涉及产品界面时，把已确认的界面目标、保护关系和影响范围交给 `$ui-craft`；本路径继续负责项目级变更预防。
 
 实施授权才修改；计划停在影响图、目标边界、迁移顺序和验收合同。
 
@@ -104,7 +104,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 - 难复现或低可观测问题：`references/hard-to-reproduce-diagnostics.md`
 - 结构化 JSON 的编码、资源预算、逻辑消息容量、原子分片、重放游标、数值、schema 或错误语义分叉：`references/structured-data-boundary.md`
 - 模型回复、任务状态或结果呈现与真实运行时不一致，或需要定位实际发送给模型的请求：`references/model-mediated-operation-governance.md`
-- 可视层级、变换、动效所有权或输入能力：`references/interaction-motion.md` 和 `references/interaction-navigation-and-media-lifecycle.md`；运行画面或浏览器验收读 `references/implementation-review.md` 与 `references/implementation-review-visual-evidence.md`
+- 可视层级、变换、动效所有权或输入能力，以及运行画面与浏览器验收：界面专项交给 `$ui-craft`；项目跨层根因仍在本路径处理。
 - 大型媒体、缓存、测试证据、下载、模型或中间产物造成容量增长、跨根散落或无主残留：`references/production-storage-governance.md`
 - 事件、版本、历史或缓存把计划影响范围误当成实际变更事实：`references/change-prevention.md` 的“计划范围与实际变更事实分离”合同
 - 局部状态、心跳或遥测更新覆盖、清空了未声明字段，或者消费者无法区分完整快照与局部补丁：`references/change-prevention.md` 的活动投影更新合同
@@ -132,20 +132,11 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 
 读取 `references/template-evolution.md`。先证明候选是稳定默认而非仍需临场判断的方法，再同步模板版本、注册表、哈希、文档和消费者测试。
 
-## 产品体验与界面治理
+## 界面专项交接
 
-先读取 `references/product-experience-governance.md`，再按以下固定入口和条件专项执行：
+界面审查、美化、设计、参考界面重建、交互打磨与实际画面验收由独立 Skill `$ui-craft` 负责。传递本轮用户原始要求、准确目标项目、已有产品与设计真源、确认的变更范围和保护关系；专项结果回到当前项目审计或变更任务，不在本 Skill 复制界面方法。README 与 GitHub 主页视觉继续走下方“README 与主页”。
 
-该路径直接负责 UI/UX、界面美观、设计实施与真实画面验收；所列 reference 是内部方法，不是外包边界。
-
-- 界面诊断、评价、优化或重建固定读取：`references/ux-design.md`、`references/interface-experience-quality.md`、`references/interface-problem-patterns.md`、`references/implementation-review.md`、`references/implementation-review-visual-evidence.md`。修改前先冻结全部相关窗口、页面、面板、覆盖层、主要状态和用户旅程；不能把截图中最醒目的局部问题当成完整审查范围。
-- 从零设计或改变视觉方向：`references/design-method.md`、`references/surface-registers.md`
-- 布局、设计系统、交互和动效：`references/layout-responsive.md`、`references/design-system-alignment.md`、`references/interface-guidelines.md`、`references/interaction-motion.md`
-- 参考界面忠实重建：`references/reference-interface-reconstruction.md`
-- 已确认是桌面、Tauri/Vue 或本地文件工作区时，对应读取 `references/desktop-app-governance.md`、`references/tauri-vue-governance.md`、`references/local-file-workspace-governance.md`；项目形态已经成立时不得因当前反馈只提到颜色、间距或文案而省略平台外壳。
-- 任务状态或进度：`references/task-progress-governance.md`
-
-依赖既有定位或设计系统时，每个任务最多运行一次 `scripts/context.mjs`；忠实重建参考界面时由 `assets/reference-reconstruction/component-spec.md` 承担组件规格。
+Windows 本地桌面应用或本地网页的双击启动入口读取 `references/local-launch-governance.md`；原生窗口运行、关闭与持久化继续使用本 Skill 的桌面方法。
 
 ## 仓库建立与发布
 
@@ -157,7 +148,6 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 
 - SVG 与混合视觉：`references/svg-production.md`、`references/hybrid-svg-production.md`
 - 动效：`references/motion-production.md`
-- 平台边界：`references/platform-guidelines.md`
 - 自托管 Star History 的专项诊断或接入：`references/github-star-history.md`；只问失效原因或现状时保持只读，实施时精确提交并推送调用仓库改动，手动派发工作流后立即停止；只有用户另行要求远端验收时才消费已经完成的 API、生成器、输出分支、raw SVG 和 README 链路
 
 README 不作为每项内部治理规则的第二份活动真源；自我进化只有改变公开身份、读者路径、主要入口或维护导航时才更新 README。完成后运行 `scripts/audit_readme.py`，并在实际渲染表面核对。
@@ -176,7 +166,7 @@ README 不作为每项内部治理规则的第二份活动真源；自我进化�
 
 ## 项目综合审计
 
-依次读取 `references/project-audit.md` 和 `references/project-audit-release-and-evidence.md`。询问实施计划完成度时，先从原计划建立符合性账本；获准修复后从原计划和当前已接受合同重新生成全新复查，不沿用旧标记，也不从测试反推计划范围。全面检查则先按项目形态建立全部适用维度的覆盖账本，再加载这些维度要求的专项；不得只根据已经发现的问题回填审查范围。性能适用时读取 `references/project-performance-governance.md`。只读审计不自动治理。评估用户效果时追加 `references/project-effectiveness-review.md`，检查任务体验时追加 `references/task-experience-audit.md`。
+依次读取 `references/project-audit.md` 和 `references/project-audit-release-and-evidence.md`。询问实施计划完成度时，先从原计划建立符合性账本；获准修复后从原计划和当前已接受合同重新生成全新复查，不沿用旧标记，也不从测试反推计划范围。全面检查则先按项目形态建立全部适用维度的覆盖账本，再加载这些维度要求的专项；不得只根据已经发现的问题回填审查范围。性能适用时读取 `references/project-performance-governance.md`。只读审计不自动治理。评估用户效果时追加 `references/project-effectiveness-review.md`；存在真实产品界面时，界面专项交给 `$ui-craft`。
 
 ## 平台模板资源
 

@@ -39,24 +39,6 @@ REMEDIATION_TEXT = (
 DESKTOP_TEXT = (
     SKILL_ROOT / "references" / "desktop-app-governance.md"
 ).read_text(encoding="utf-8")
-IMPLEMENTATION_TEXT = (
-    SKILL_ROOT / "references" / "implementation-review.md"
-).read_text(encoding="utf-8")
-PRODUCT_EXPERIENCE_TEXT = (
-    SKILL_ROOT / "references" / "product-experience-governance.md"
-).read_text(encoding="utf-8")
-DESIGN_METHOD_TEXT = (
-    SKILL_ROOT / "references" / "design-method.md"
-).read_text(encoding="utf-8")
-INTERACTION_MOTION_TEXT = (
-    SKILL_ROOT / "references" / "interaction-motion.md"
-).read_text(encoding="utf-8")
-LAYOUT_RESPONSIVE_TEXT = (
-    SKILL_ROOT / "references" / "layout-responsive.md"
-).read_text(encoding="utf-8")
-INTERFACE_PROBLEM_TEXT = (
-    SKILL_ROOT / "references" / "interface-problem-patterns.md"
-).read_text(encoding="utf-8")
 LOG_TEXT = (
     SKILL_ROOT / "references" / "log-audit-standard.md"
 ).read_text(encoding="utf-8")
@@ -81,9 +63,6 @@ DURABLE_OPERATION_TEXT = (
 PROJECT_RESEARCH_TEXT = (
     SKILL_ROOT / "references" / "project-research.md"
 ).read_text(encoding="utf-8")
-UX_DESIGN_TEXT = (
-    SKILL_ROOT / "references" / "ux-design.md"
-).read_text(encoding="utf-8")
 LOCAL_WORKSPACE_TEXT = (
     SKILL_ROOT / "references" / "local-file-workspace-governance.md"
 ).read_text(encoding="utf-8")
@@ -102,6 +81,4 @@ PREVENTION_TEXT += "".join(
     )
 )
 REMEDIATION_TEXT += (SKILL_ROOT / "references" / "root-cause-verification-and-closure.md").read_text(encoding="utf-8")
-IMPLEMENTATION_TEXT += (SKILL_ROOT / "references" / "implementation-review-visual-evidence.md").read_text(encoding="utf-8")
-INTERACTION_MOTION_TEXT += (SKILL_ROOT / "references" / "interaction-navigation-and-media-lifecycle.md").read_text(encoding="utf-8")
 PROJECT_AUDIT_TEXT += (SKILL_ROOT / "references" / "project-audit-release-and-evidence.md").read_text(encoding="utf-8")
