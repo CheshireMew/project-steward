@@ -13,8 +13,100 @@ PERFORMANCE_TEXT = (
     SKILL_ROOT / "references" / "project-performance-governance.md"
 ).read_text(encoding="utf-8")
 
+CACHE_MEDIA_TEXT = (
+    SKILL_ROOT / "references" / "cache-media-and-network-performance.md"
+).read_text(encoding="utf-8")
+
 
 class ProjectPerformanceGovernanceTests(unittest.TestCase):
+    def test_cache_media_route_has_one_owner_and_preserves_reuse_boundaries(self) -> None:
+        prevention = MAIN_TEXT.split("## 改动前预防", 1)[1].split("## 根因治理", 1)[0]
+        self.assertIn("包括后台切换、缓存与图片加载", prevention)
+        surface = PERFORMANCE_TEXT.split("### 数据、缓存、媒体和网络", 1)[1].split(
+            "### 资源趋势和关闭", 1
+        )[0]
+        self.assertEqual(surface.count("`cache-media-and-network-performance.md`"), 1)
+        self.assertIn("固定读取", surface)
+        self.assertIn("本方法继续负责性能范围、测量及二次复审", surface)
+        reuse = CACHE_MEDIA_TEXT.split("## 1. 内容复用与信任边界", 1)[1].split(
+            "## 2. 后台切换与请求缓存", 1
+        )[0]
+        for fragment in (
+            "为哈希、探测、解码、转换、序列化、上传和下载记录内容身份",
+            "缓存优化先冻结信任边界",
+            "不能在元数据可伪造或粒度不足时冒充内容证明",
+            "网络连接池、服务发现缓存和批量请求",
+            "过期端点、跨账号连接或吞掉失败",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, reuse)
+                self.assertNotIn(fragment, PERFORMANCE_TEXT)
+
+    def test_query_cache_covers_navigation_identity_invalidation_and_late_results(self) -> None:
+        query = CACHE_MEDIA_TEXT.split("## 2. 后台切换与请求缓存", 1)[1].split(
+            "## 3. 图片生产到实际下载", 1
+        )[0]
+        ordered = (
+            "点击 → 目标页面显示 → 可用数据出现",
+            "首次进入、返回已访问页面、过期后返回和显式刷新",
+            "复用项目已有查询或状态所有者",
+            "全部保存、发布、删除、设置更新及异步任务完成入口",
+            "旧在途响应不能重新填入过期数据或接管当前页面",
+            "由正式写入口和实际消费者证明结果",
+        )
+        self.assertEqual([query.index(part) for part in ordered], sorted(query.index(part) for part in ordered))
+        for fragment in (
+            "站点、账号／权限、完整查询参数和数据类别",
+            "合并同键在途请求",
+            "有界保留",
+            "编辑正文、凭据及要求实时权威性的操作不能直接套用展示缓存",
+            "未保存编辑和上传的离开条件",
+            "不同筛选／分页／内容类别不串数据",
+            "保存失败时仍保留原编辑状态",
+            "单元测试只证明工具层",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, query)
+
+    def test_image_performance_proves_final_download_without_rewriting_source_identity(self) -> None:
+        images = CACHE_MEDIA_TEXT.split("## 3. 图片生产到实际下载", 1)[1].split(
+            "## 4. HTTP 缓存与网络分层", 1
+        )[0]
+        for fragment in (
+            "图标、头像、列表封面、正文图片和预览",
+            "CSS 显示尺寸、设备像素比",
+            "currentSrc、自然尺寸、实际格式与响应字节",
+            "先查派生物是否已经生成而没有被使用",
+            "显示尺寸与源图自然尺寸分开表达",
+            "属性展开、模板生成或后续渲染覆盖尺寸和 sizes",
+            "不能把展示优化静默写回原始封面或正文",
+            "最终浏览器元素和真实网络响应",
+            "首屏关键图、普通正文图和屏外图片分别决定",
+            "实际清晰度、比例、裁切与布局",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, images)
+
+    def test_http_cache_keeps_access_contract_and_instance_comparison_separate(self) -> None:
+        network = CACHE_MEDIA_TEXT.split("## 4. HTTP 缓存与网络分层", 1)[1].split(
+            "## 5. 专项结果", 1
+        )[0]
+        for fragment in (
+            "匿名与已登录请求检查公开媒体",
+            "未授权与已授权请求检查私有媒体",
+            "路由、中间件和 CDN",
+            "不能因为请求带登录 Cookie 就把公开资源统一改成 no-store",
+            "不能为了公开缓存而放开私有资源",
+            "不能对权限或内容仍可变化的地址盲目使用永久 immutable",
+            "应用内数据缓存、浏览器内存／磁盘缓存、HTTP 重验证、CDN 命中和回源",
+            "Cache-Control、Vary、ETag／条件请求、HEAD 和 Range",
+            "304 不等于重新下载完整内容",
+            "不同实例或版本的本机与公网数据只能说明各自环境",
+            "用户排除的公网范围不成为本机结项前提",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, network)
+
     def test_performance_remediation_consumes_owner_before_candidate_freeze(
         self,
     ) -> None:
@@ -212,7 +304,6 @@ class ProjectPerformanceGovernanceTests(unittest.TestCase):
             "旧代结果不得进入新代任务",
             "实时回调只承担有明确上界的搬运与状态更新",
             "分别测量回调占用时间、排队等待、模型或处理耗时",
-            "缓存优化先冻结信任边界",
             "关闭顺序从停止生产者开始",
         ):
             with self.subTest(fragment=fragment):
