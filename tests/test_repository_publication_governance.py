@@ -19,6 +19,26 @@ PROJECT_AUDIT_TEXT += (
 
 
 class RepositoryPublicationGovernanceTests(unittest.TestCase):
+    def test_privacy_content_inventory_and_history_filter_share_one_semantic_set(self) -> None:
+        inventory = PUBLICATION_TEXT.split("### 检查隐私与敏感内容", 1)[1].split(
+            "同一份上传边界账本至少包含", 1
+        )[0]
+        for fragment in (
+            "从原始对象结构和 schema 语义清点",
+            "主体、所属空间、操作者、消息关联与溯源",
+            "不能只凭熟悉的字段名、后缀或早期摘要中的数量",
+            "准确路径、历史别名、内容目标、替换或退出方式及授权范围",
+            "未能安全核对的字段保留未知",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, inventory)
+        execution = PUBLICATION_TEXT.split("### 历史过滤使用同一份语义清理集", 1)[1].split(
+            "### 有意重建为单一根提交", 1
+        )[0]
+        self.assertIn("获准范围全部相关 blob 的内容命中和替换结果", execution)
+        self.assertIn("路径为零不能替代内容检查", execution)
+        self.assertIn("被替换片段之外的内容与未获准对象保持原身份", execution)
+
     def test_github_repository_initialization_is_one_ordered_transaction(
         self,
     ) -> None:

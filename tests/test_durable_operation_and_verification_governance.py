@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+import re
 from pathlib import Path
 
 
@@ -12,7 +13,9 @@ def read(relative: str) -> str:
 
 
 SKILL_TEXT = read("SKILL.md")
-DURABLE_TEXT = read("references/durable-operation-governance.md")
+DURABLE_METHOD_TEXT = read("references/durable-operation-governance.md")
+DURABLE_VERIFICATION_TEXT = read("references/durable-operation-verification.md")
+DURABLE_TEXT = DURABLE_METHOD_TEXT + DURABLE_VERIFICATION_TEXT
 PREVENTION_TEXT = read("references/change-prevention.md")
 REMEDIATION_TEXT = read("references/root-cause-remediation.md")
 STRUCTURED_TEXT = read("references/structured-data-boundary.md")
@@ -32,6 +35,60 @@ REMEDIATION_TEXT += read("references/root-cause-verification-and-closure.md")
 
 
 class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
+
+    def test_acceptance_has_one_owner_and_a_mandatory_read_entry(self) -> None:
+        entry = DURABLE_METHOD_TEXT.split("## 6. 验收入口", 1)[1].split(
+            "## 7. 输出", 1
+        )[0]
+        self.assertIn("完整读取 `durable-operation-verification.md`", entry)
+        self.assertNotIn("至少覆盖：", DURABLE_METHOD_TEXT)
+        acceptance = DURABLE_VERIFICATION_TEXT.split("## 1. 真实验收", 1)[1].split(
+            "## 2. 独立维护与暂时受阻记录", 1
+        )[0]
+        self.assertEqual(re.findall(r"^(\d+)\. ", acceptance, re.MULTILINE),
+                         [str(value) for value in range(1, 33)])
+        owners = [
+            path.name for path in (SKILL_ROOT / "references").glob("*.md")
+            if "# 持久操作的真实验收\n" in path.read_text(encoding="utf-8")
+        ]
+        self.assertEqual(owners, ["durable-operation-verification.md"])
+
+    def test_shared_maintenance_isolation_reaches_every_real_consumer(self) -> None:
+        owner = DURABLE_METHOD_TEXT.split("### 共享调度中的独立维护职责", 1)[1].split(
+            "## 2. 身份、命名空间和输出分配", 1
+        )[0]
+        for fragment in (
+            "事务边界、失败所有者、截止时间、重试间隔和下一次调度",
+            "使其它已到期职责持续跳过",
+            "业务确实要求共同提交或严格先后时先保留该合同",
+            "旧执行和下一次调度重叠",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, owner)
+        acceptance = DURABLE_VERIFICATION_TEXT.split(
+            "## 2. 独立维护与暂时受阻记录", 1
+        )[1]
+        self.assertIn("每个其它职责的正式消费者", acceptance)
+        self.assertIn("不能只断言循环仍存活或日志出现", acceptance)
+
+    def test_temporary_ineligible_prefix_does_not_consume_the_batch_forever(self) -> None:
+        owner = DURABLE_METHOD_TEXT.split("### 有界批次必须证明积压能够排空", 1)[1].split(
+            "### 共享调度中的独立维护职责", 1
+        )[0]
+        for fragment in (
+            "暂时不满足执行资格与永久失败分别处理",
+            "资格筛选与数量上限的先后关系",
+            "重新进入条件保证后续对象仍获调度",
+            "不能只扩大上限",
+            "严格顺序合同仍保留前方空洞",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, owner)
+        acceptance = DURABLE_VERIFICATION_TEXT.split(
+            "## 2. 独立维护与暂时受阻记录", 1
+        )[1]
+        self.assertIn("首个扫描窗口全部暂时不满足执行资格", acceptance)
+        self.assertIn("资格恢复并重启后，原记录恰好处理一次", acceptance)
 
     def test_task_result_commit_uses_shared_database_atomicity(self) -> None:
         section = DURABLE_TEXT.split(

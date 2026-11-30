@@ -99,6 +99,33 @@ class ProjectAuditChecklistTests(unittest.TestCase):
             1,
         )
 
+    def test_restore_check_covers_absent_and_existing_targets_under_data_audit(self) -> None:
+        topic = "### 备份与恢复的目标状态"
+        lifecycle = section(AUDIT, "## 6. 审计数据与生命周期")
+        self.assertIn(topic, lifecycle)
+        owners = [path for path in (SKILL_ROOT / "references").glob("*.md")
+                  if topic in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, [AUDIT])
+        restore = section(AUDIT, topic)
+        cases = [line.split("|")[1].strip() for line in restore.splitlines()
+                 if line.startswith("| ")][2:]
+        self.assertEqual(cases, [
+            "目标父目录不存在", "目录存在、目标数据库缺失", "已有可用目标数据库",
+            "备份损坏或不属于受支持的数据格式", "恢复中断或最终提交失败",
+        ])
+        self.assertIn("正式备份生产者、恢复 CLI/API、真实存储及当前业务消费者", restore)
+        self.assertIn("没有备份或恢复承诺的项目不因此新增该能力", restore)
+
+    def test_maintenance_and_model_capture_reach_their_existing_method_owners(self) -> None:
+        lifecycle = section(AUDIT, "## 6. 审计数据与生命周期")
+        self.assertIn("多个独立维护职责共用调度循环", lifecycle)
+        self.assertEqual(method_references(lifecycle).count(
+            "durable-operation-governance.md"), 1)
+        logs = section(RELEASE, "## 11. 审计 README、许可证和日志")
+        self.assertIn("本次判断涉及完整请求或响应留存", logs)
+        self.assertIn("完整报文采集策略", logs)
+        self.assertIn("log-audit-standard.md", method_references(logs))
+
     def test_existing_specialist_methods_are_reached_from_matching_dimensions(self) -> None:
         routes = (
             (

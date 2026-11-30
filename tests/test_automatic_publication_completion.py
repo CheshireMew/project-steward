@@ -19,6 +19,18 @@ PUBLICATION_EXECUTION_TEXT = (
 
 class AutomaticPublicationCompletionTests(unittest.TestCase):
     def test_project_steward_self_evolution_publishes_the_entire_worktree(self) -> None:
+        shared = SKILL_TEXT.split("## 共同边界", 1)[1].split(
+            "## 对话学习与自我进化", 1
+        )[0]
+        contracts = [
+            line for line in shared.splitlines()
+            if line.startswith("- ") and "使用 `git add -A`" in line
+        ]
+        self.assertEqual(len(contracts), 1)
+        contract = contracts[0]
+        self.assertTrue(contract.startswith(
+            "- 仅 Project Steward 自我进化采用整仓发布合同："
+        ))
         for fragment in (
             "references/repository-publication.md",
             "整个工作区按实际影响验证",
@@ -30,9 +42,35 @@ class AutomaticPublicationCompletionTests(unittest.TestCase):
             "不退回选择性提交",
         ):
             with self.subTest(fragment=fragment):
-                self.assertIn(fragment, SKILL_TEXT)
+                self.assertIn(fragment, contract)
 
-        self.assertIn("只改本地", SKILL_TEXT)
+        self.assertIn("只改本地", contract)
+        self.assertIn("普通目标项目按", contract)
+
+    def test_ordinary_project_concurrent_changes_keep_the_approved_scope(self) -> None:
+        mixed = PUBLICATION_TEXT.split(
+            "### 混合工作树先求获准依赖闭包", 1
+        )[1].split("## 2. 用干净克隆确定仓库边界", 1)[0]
+        for fragment in (
+            "本节适用于普通项目发布",
+            "从本次获准的用户结果开始",
+            "闭包只包含来源明确且已经获准的内容时",
+            "只有用户看到准确清单后明确授权整个工作树",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, mixed)
+        execution = PUBLICATION_EXECUTION_TEXT.split(
+            "## 6. 创建提交、远程仓库与推送", 1
+        )[1].split("### 推送执行必须消费自动远端后果账本", 1)[0]
+        for fragment in (
+            "先比较实际字段、行为",
+            "已经证明无关的改动保留并报告",
+            "只停止受影响动作",
+            "用业务含义说明具体差异",
+            "不重新申请未发生变化的授权",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, execution)
 
     def test_star_history_dispatches_and_stops_without_waiting(self) -> None:
         for fragment in (

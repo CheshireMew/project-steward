@@ -18,6 +18,29 @@ LOG_TEXT = read("references/log-audit-standard.md")
 
 
 class ProviderErrorAndLogSinkGovernanceTests(unittest.TestCase):
+    def test_full_model_capture_is_conditional_on_an_accepted_storage_policy(self) -> None:
+        llm = LOG_TEXT.split("## 3. LLM 交互", 1)[1].split("## 4. 长期记忆质量", 1)[0]
+        policy = llm.split("### 完整报文采集策略", 1)[1].split(
+            "在已经接受的完整报文诊断与获准采集范围内", 1
+        )[0]
+        for fragment in (
+            "没有完整正文不能自动判为缺陷",
+            "记录为待产品决定",
+            "显式启用与关闭方式、采集作用范围、授权读取者",
+            "保留期限、容量上限及清理责任",
+            "未经明确接受不默认开启",
+            "关闭时不产生完整报文记录",
+            "未授权身份被拒绝",
+            "只处理该机制拥有的记录",
+            "具体期限和容量属于项目配置",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, policy)
+        self.assertLess(llm.index("### 完整报文采集策略"), llm.index("必须能够还原"))
+        owners = [path.name for path in (SKILL_ROOT / "references").glob("*.md")
+                  if "### 完整报文采集策略" in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, ["log-audit-standard.md"])
+
     def test_failure_scope_is_preserved_from_producer_to_projection(self) -> None:
         for fragment in (
             "错误作用范围必须由生产者保留",
