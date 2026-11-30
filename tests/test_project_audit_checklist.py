@@ -230,6 +230,23 @@ class ProjectAuditChecklistTests(unittest.TestCase):
                       section(VERIFICATION, "# 持久操作的真实验收").splitlines())
         self.assertTrue(section(VERIFICATION, evidence_heading).partition("\n")[2].strip())
 
+    def test_runtime_audit_routes_receipt_state_and_global_refresh_gaps(self) -> None:
+        matrix = section(AUDIT, "### 运行时边界按实际表面加载")
+        for label, owner, details in (
+            ("| 持久任务、队列", DURABLE.name, ("回执关联", "重试资格")),
+            ("| 异步查询或保存反馈", "active-state-projection-governance.md",
+             ("实际生效状态", "全局刷新")),
+        ):
+            row = next(line for line in matrix.splitlines() if line.startswith(label))
+            self.assertEqual(method_references(row), [owner])
+            for detail in details:
+                self.assertIn(detail, row)
+        lifecycle = section(AUDIT, "## 6. 审计数据与生命周期")
+        clause = next(line for line in lifecycle.splitlines() if "共享限制及等待状态说明" in line)
+        self.assertIn("单项能力实际状态", clause)
+        self.assertIn("全局刷新", clause)
+        self.assertEqual(method_references(clause).count("active-state-projection-governance.md"), 1)
+
     def test_comprehensive_audit_keeps_fifteen_dimensions(self) -> None:
         coverage = section(AUDIT, "## 0. 先建立维度覆盖账本")
         rows = [line for line in coverage.splitlines() if line.startswith("| ")]

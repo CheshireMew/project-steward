@@ -671,6 +671,35 @@ class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, REMEDIATION_TEXT)
 
+    def test_receipt_linkage_is_independent_of_request_deduplication(self) -> None:
+        identity = DURABLE_METHOD_TEXT.split("## 2. 身份、命名空间和输出分配", 1)[1].split("## 3.", 1)[0]
+        self.assertIn("## 7. 回执关联与重试资格", DURABLE_VERIFICATION_TEXT)
+        evidence = DURABLE_VERIFICATION_TEXT.split("## 7. 回执关联与重试资格", 1)[1]
+        for contract, fragments in (
+            (identity, ("请求去重键不代替", "业务对象、操作、执行批次和外部回执",
+                        "自动、手动和重启恢复", "来源、目标、归属和当前代次",
+                        "不能从键名模板反推关联")),
+            (evidence, ("不同请求去重键", "正式生产者返回的回执", "迟到或异属回执",
+                        "不能手工补造下游回执")),
+        ):
+            for fragment in fragments:
+                with self.subTest(fragment=fragment):
+                    self.assertIn(fragment, contract)
+
+    def test_all_retry_routes_qualify_uncertain_remote_effects(self) -> None:
+        outcome = DURABLE_METHOD_TEXT.split("### 生产者报错后按物理事实协调", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("## 7. 回执关联与重试资格", DURABLE_VERIFICATION_TEXT)
+        evidence = DURABLE_VERIFICATION_TEXT.split("## 7. 回执关联与重试资格", 1)[1]
+        for contract, fragments in (
+            (outcome, ("自动重试、手动重试和重启恢复", "确定拒绝、确认成功和结果不确定",
+                       "新批次或重置次数不能消除不确定性", "远端幂等或回执查询")),
+            (evidence, ("接受前确定拒绝", "已接受但回执丢失", "意图与回执落账前后",
+                        "自动重试、手动重试和重启恢复", "仍保留合法重试", "既定重试合同")),
+        ):
+            for fragment in fragments:
+                with self.subTest(fragment=fragment):
+                    self.assertIn(fragment, contract)
+
     def test_public_identity_exposes_the_new_capability(self) -> None:
 
         self.assertIn(

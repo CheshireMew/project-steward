@@ -135,6 +135,31 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
             "不能只改界面文字或由消费端手写原因与计数",
             "不因存在限制新增设置、统计面板或业务规则")
 
+    def test_one_capability_exposes_effective_state_to_its_authorized_consumer(self) -> None:
+        contract = section(STATE, "### 共享限制与等待状态")
+        self.assert_details(contract,
+            "单项能力也区分配置意图与实际生效状态",
+            "读取正式执行使用的同一资格条件",
+            "有权查看该业务范围的用户",
+            "相应正式 API 或查询投影",
+            "不能只在全局诊断或高权限后台可见",
+            "无新增业务输入时也能通过正式重查观察恢复",
+            "不另建状态存储",
+            "实际执行被暂停而配置仍启用")
+
+    def test_global_refresh_reaches_current_query_without_applying_drafts(self) -> None:
+        contract = section(STATE, "### 查询结果与派生位置")
+        self.assert_details(contract,
+            "全局刷新 → 当前合格消费者 → 正式查询 → 当前结果",
+            "刷新与提交筛选草稿分开",
+            "已应用的查询描述、页码和未提交草稿",
+            "复用当前身份与请求代次门槛",
+            "不为手动查询合同新增事件总线或轮询",
+            "不刷新无关或隐藏消费者",
+            "从正式全局刷新入口",
+            "源数据变化并交错旧响应",
+            "不能仅调用页面查询函数证明全局入口已接通")
+
     def test_request_deadline_is_owned_by_network_method_and_audit_does_not_require_cache(self) -> None:
         heading = "### 请求全过程的截止与恢复"
         owners = [p.name for p in REFERENCES.glob("*.md") if heading in p.read_text(encoding="utf-8").splitlines()]
