@@ -9,6 +9,9 @@ SKILL_TEXT = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
 ARCHITECTURE_TEXT = (REFERENCES_ROOT / "architecture-cohesion-governance.md").read_text(
     encoding="utf-8"
 )
+VERIFICATION_TEXT = (REFERENCES_ROOT / "architecture-cohesion-verification.md").read_text(
+    encoding="utf-8"
+)
 
 
 class ArchitectureCohesionGovernanceTests(unittest.TestCase):
@@ -25,10 +28,109 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
             "聚合后的逻辑所有者",
             "声明与定义",
             "自动化文本扫描只生成候选",
-            "按逻辑所有者重新聚合指标",
         ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, ARCHITECTURE_TEXT)
+        self.assertIn("按逻辑所有者重新聚合指标", VERIFICATION_TEXT)
+
+    def test_architecture_methods_and_verification_have_reachable_owners(self) -> None:
+        for heading in (
+            "## 1. 先明确被检查的用户结果",
+            "## 2. 建立职责与依赖图",
+            "## 3. 判断上帝模块",
+            "## 4. 识别真正的重复",
+            "## 5. 设计最终边界",
+        ):
+            with self.subTest(heading=heading):
+                self.assertIn(heading, ARCHITECTURE_TEXT)
+                self.assertNotIn(heading, VERIFICATION_TEXT)
+        for heading in ("## 6. 实施与退出", "## 7. 真实验证", "## 8. 输出"):
+            with self.subTest(heading=heading):
+                self.assertIn(heading, VERIFICATION_TEXT)
+                self.assertNotIn(heading, ARCHITECTURE_TEXT)
+        self.assertIn(
+            "实施退出、验证和报告继续读取 "
+            "`references/architecture-cohesion-verification.md`",
+            ARCHITECTURE_TEXT,
+        )
+        introduction = VERIFICATION_TEXT.split("## 6. 实施与退出", 1)[0]
+        self.assertIn("references/architecture-cohesion-governance.md", introduction)
+        self.assertIn("不单独取得写入权限", introduction)
+
+    def test_dependency_graph_inputs_reconcile_inventory_and_resolution(self) -> None:
+        section = ARCHITECTURE_TEXT.split(
+            "### 依赖图先核对输入与解析覆盖", 1
+        )[1].split("### 文件图与聚合图分别验收", 1)[0]
+        for fragment in (
+            "在本次范围内",
+            "实际源码清单、构建与注册入口、包导出和源码复制生产者",
+            "常规源码目录之外的入口、元数据和适配文件",
+            "未解析的内部导入、遗漏节点和精确排除理由",
+            "不能因内部目标没有找到就静默跳过",
+            "受影响投影保持未知",
+            "仅类型或声明、静态执行、延迟动态和注册绑定",
+            "类型环不能冒充执行初始化环",
+            "无法解析的动态或字符串绑定保留覆盖缺口",
+            "内部目标未解析的违规样本",
+            "合法外部依赖或仅类型依赖的近似样本",
+            "实际输入选择与解析路径",
+            "不能只单测已手写好的图",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+
+    def test_similar_implementations_compare_measurement_and_limit_semantics(
+        self,
+    ) -> None:
+        section = ARCHITECTURE_TEXT.split(
+            "### 相近实现先比较计量与边界合同", 1
+        )[1].split("### 过度设计候选必须用等价合同证明", 1)[0]
+        ordered = (
+            "输入表示与编码",
+            "字符、代码单元、编码字节、条目、页数或时间",
+            "阈值与边界是否包含等号",
+            "读取或分配前、流式累计时，还是完整物化后",
+            "结果与失败作用域",
+            "失败或取消后的流、锁及其它资源释放",
+        )
+        positions = [section.index(fragment) for fragment in ordered]
+        self.assertEqual(positions, sorted(positions))
+        for fragment in (
+            "同族实现包含容量、数量或时间限制时",
+            "ASCII 样例结果一致，不能证明合同等价",
+            "字符数与 UTF-8 字节数尤其不能互换",
+            "多字节输入、恰好达到阈值和刚超过阈值的最小样本",
+            "从各正式入口",
+            "共同政策漂移还是有证据的合法变体",
+            "不能为了合并抹平真实差异",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+
+    def test_copied_source_consumers_route_to_existing_delivery_verification(
+        self,
+    ) -> None:
+        section = ARCHITECTURE_TEXT.split(
+            "### 共享源码迁移覆盖交付消费者", 1
+        )[1]
+        for fragment in (
+            "复制、导出或安装为模板、扩展、可编辑工程等源码形态时",
+            "正式复制或安装生产者、目标根、目标入口及相对依赖",
+            "纳入迁移消费者清单",
+            "references/change-prevention-verification.md",
+            "实际运行入口与产物",
+            "从目标目录验证解析",
+            "不能依赖开发仓库中恰好存在的文件",
+            "不存在这类源码交付消费者时不增加该检查",
+            "生成、打包或安装尚未授权时，只核对获准层级",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+        delivery = (REFERENCES_ROOT / "change-prevention-verification.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("| 实际运行入口与产物 |", delivery)
+        self.assertIn("源码、普通构建和用户实际运行的产物是不同证据层", delivery)
 
     def test_file_and_aggregate_dependency_graphs_close_independently(self) -> None:
         section = ARCHITECTURE_TEXT.split(
@@ -60,7 +162,7 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
     def test_architecture_guard_claims_require_violation_and_legal_fixtures(
         self,
     ) -> None:
-        output = ARCHITECTURE_TEXT.split("## 8. 输出", 1)[1]
+        output = VERIFICATION_TEXT.split("## 8. 输出", 1)[1]
         for fragment in (
             "真实违规夹具",
             "合法近似夹具",
@@ -105,6 +207,7 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
         )
         ordered = (
             "references/architecture-cohesion-governance.md",
+            "references/architecture-cohesion-verification.md",
             "公共接口、组合根或控制器拆分前完成",
             "成员与协作者迁移账本",
             "全部消费者清单",
@@ -273,6 +376,13 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
             "最早错误事实、最终所有者",
             "受影响的生产者到消费者链",
             "只记录为独立问题并停在原授权边界",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, ARCHITECTURE_TEXT)
+        implementation = VERIFICATION_TEXT.split("## 6. 实施与退出", 1)[1].split(
+            "## 7. 真实验证", 1
+        )[0]
+        for fragment in (
             "语义闭合条件",
             "禁止存在的所有权或依赖方向",
             "允许存在的最终边界",
@@ -280,9 +390,12 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
             "零匹配只有在扫描器成功覆盖预期输入",
         ):
             with self.subTest(fragment=fragment):
-                self.assertIn(fragment, ARCHITECTURE_TEXT)
+                self.assertIn(fragment, implementation)
 
     def test_architecture_guards_separate_rules_from_target_inputs(self) -> None:
+        implementation = VERIFICATION_TEXT.split("## 6. 实施与退出", 1)[1].split(
+            "## 7. 真实验证", 1
+        )[0]
         for fragment in (
             "规则定义控制面与被检查的活动对象分开",
             "活动源码、脚本、验证器和公共合同等目标根",
@@ -299,7 +412,7 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
             "对应边界保持未知",
         ):
             with self.subTest(fragment=fragment):
-                self.assertIn(fragment, ARCHITECTURE_TEXT)
+                self.assertIn(fragment, implementation)
 
     def test_adapter_families_separate_shared_policy_from_source_variants(
         self,
@@ -335,7 +448,7 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
     def test_private_test_dependencies_move_to_valid_consumption_boundaries(
         self,
     ) -> None:
-        section = ARCHITECTURE_TEXT.split(
+        section = VERIFICATION_TEXT.split(
             "### 测试依赖和失败作用域随成员迁移",
             1,
         )[1].split("同时冻结代码移动前的失败作用域", 1)[0]
@@ -354,7 +467,7 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
     def test_decomposition_preserves_failure_isolation_and_target_behavior(
         self,
     ) -> None:
-        section = ARCHITECTURE_TEXT.split(
+        section = VERIFICATION_TEXT.split(
             "同时冻结代码移动前的失败作用域",
             1,
         )[1].split("不得按行数平均切文件", 1)[0]
@@ -405,12 +518,16 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
             "稳定发现身份",
             "迁移顺序由唯一真源和依赖图决定",
             "不能为了让后续阶段暂时运行而留下内部兼容层",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, ARCHITECTURE_TEXT)
+        for fragment in (
             "最终所有者被活动消费者使用",
             "完整回归和真实用户链证明行为保持，不能替代结构收口",
             "原始发现逐项对应",
         ):
             with self.subTest(fragment=fragment):
-                self.assertIn(fragment, ARCHITECTURE_TEXT)
+                self.assertIn(fragment, VERIFICATION_TEXT)
 
     def test_repository_ownership_is_not_inferred_from_sql_location(self) -> None:
         ordered = (
@@ -547,6 +664,9 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
             for path in REFERENCES_ROOT.glob("*.md")
         }
         for heading in (
+            "### 依赖图先核对输入与解析覆盖",
+            "### 相近实现先比较计量与边界合同",
+            "### 共享源码迁移覆盖交付消费者",
             "### 适配器族先拆开共同政策与合法变体",
             "### 测试专用影子实现不算生产覆盖",
             "### Repository 边界按聚合所有权验收",
@@ -561,6 +681,9 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
                     owners,
                     ["architecture-cohesion-governance.md"],
                 )
+        heading = "### 测试依赖和失败作用域随成员迁移"
+        owners = [name for name, text in reference_texts.items() if heading in text]
+        self.assertEqual(owners, ["architecture-cohesion-verification.md"])
 
 
 if __name__ == "__main__":
