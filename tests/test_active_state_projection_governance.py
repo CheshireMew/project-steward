@@ -32,6 +32,7 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
             "### 状态提交必须到达当前活动投影",
             "### 编辑表示切换与策略边界",
             "### 查询结果与派生位置",
+            "### 异步请求的全部副作用共享当前身份",
             "### 多来源保存状态",
             "### 共享限制与等待状态",
         ):
@@ -73,6 +74,30 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
             "脏修订、离线、重试、失败或未完成", "不让无关操作的错误接管当前表面",
             "返回旧修订", "只有这时才允许总体投影为已完成",
             "durable-operation-governance.md", "hard-to-reproduce-diagnostics.md")
+
+    def test_request_scope_rejects_new_work_after_disposal_and_allows_reopen(self) -> None:
+        contract = section(STATE, "### 异步请求的全部副作用共享当前身份")
+        self.assert_details(contract,
+            "可恢复的查询取消与作用域销毁分开",
+            "关闭弹窗后重开按新代次读取",
+            "在启动生产者前拒绝新查询",
+            "异步续链也不能重新启动",
+            "互不取代的独立查询各自保留身份",
+            "改回原值也不恢复旧资格",
+            "正式读取函数记录调用次数",
+            "续链再次尝试读取应为零",
+            "预览覆盖输入改变再还原",
+            "独立查询互不取消")
+
+    def test_request_reuse_preserves_error_and_editing_contracts(self) -> None:
+        contract = section(STATE, "### 异步请求的全部副作用共享当前身份")
+        self.assert_details(contract,
+            "错误传播、鉴权回调、等待和禁用合同",
+            "当前错误需要回传时保留原始原因",
+            "辅助查询不属于编辑前提时",
+            "不得合并 busy 后阻塞编辑",
+            "属于必要前提的查询仍保留禁用",
+            "辅助查询等待时仍可编辑")
 
     def test_failed_query_preserves_the_accepted_descriptor_and_rejects_old_rollback(self) -> None:
         contract = section(STATE, "### 查询结果与派生位置")
