@@ -33,6 +33,7 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
             "### 编辑表示切换与策略边界",
             "### 查询结果与派生位置",
             "### 多来源保存状态",
+            "### 共享限制与等待状态",
         ):
             with self.subTest(heading=heading):
                 self.assertEqual([name for name, text in texts.items() if heading in text.splitlines()], [STATE_NAME])
@@ -72,6 +73,42 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
             "脏修订、离线、重试、失败或未完成", "不让无关操作的错误接管当前表面",
             "返回旧修订", "只有这时才允许总体投影为已完成",
             "durable-operation-governance.md", "hard-to-reproduce-diagnostics.md")
+
+    def test_failed_query_preserves_the_accepted_descriptor_and_rejects_old_rollback(self) -> None:
+        contract = section(STATE, "### 查询结果与派生位置")
+        self.assert_details(contract,
+            "尚未完成的请求参数与最后成功应用的查询描述分开",
+            "页码、游标、筛选范围、数据和总数",
+            "同一份已接受结果",
+            "选择、导出或批量操作只在实际存在时核对",
+            "不能把旧数据标为新页已加载",
+            "恢复最后成功位置",
+            "旧结果的实际查询范围",
+            "回退也必须核对查询身份与请求代次",
+            "旧失败不能回退已经成功的新查询",
+            "从正式翻页或筛选入口发起失败查询",
+            "交错旧失败和新查询成功",
+            "不能由测试直接设置页码")
+
+    def test_shared_limits_and_waiting_feedback_consume_current_runtime_facts(self) -> None:
+        contract = section(STATE, "### 共享限制与等待状态")
+        self.assert_details(contract,
+            "从当前配置和实际运行时条件",
+            "受影响的正式消费者",
+            "哪些继续执行、哪些降级或等待",
+            "准确阻塞原因和恢复条件",
+            "没有共享限制时，不建立跨功能矩阵",
+            "计数范围与单位、资格成熟时点和实际执行或结算时点",
+            "取得处理资格不等于结果已提交",
+            "待处理数量不能冒充已确认收益",
+            "读取失败不能当成零",
+            "change-prevention-state-and-capability.md",
+            "正式配置和查询入口",
+            "未配置、额度耗尽、恢复和延期等待",
+            "未受影响能力的反馈",
+            "分别经过资格判断和正式执行生产者",
+            "不能只改界面文字或由消费端手写原因与计数",
+            "不因存在限制新增设置、统计面板或业务规则")
 
     def test_request_deadline_is_owned_by_network_method_and_audit_does_not_require_cache(self) -> None:
         heading = "### 请求全过程的截止与恢复"

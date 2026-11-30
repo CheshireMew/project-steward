@@ -131,6 +131,19 @@ class ProjectAuditChecklistTests(unittest.TestCase):
                 self.assertTrue(resolved.is_relative_to(SKILL_ROOT.resolve()))
                 self.assertTrue(resolved.is_file(), target)
 
+    def test_waiting_and_shared_limits_reach_the_existing_specialist_owners(self) -> None:
+        lifecycle = section(AUDIT, "## 6. 审计数据与生命周期")
+        for trigger in ("共享限制及等待状态说明", "存在周期读取、附属网络提示"):
+            with self.subTest(trigger=trigger):
+                self.assertIn(trigger, lifecycle)
+        for target in (
+            "active-state-projection-governance.md",
+            "cache-media-and-network-performance.md",
+        ):
+            self.assertEqual(method_references(lifecycle).count(target), 1)
+            self.assertTrue((AUDIT.parent / target).is_file())
+        self.assertIn("不因没有缓存而跳过", lifecycle)
+
 
 if __name__ == "__main__":
     unittest.main()
