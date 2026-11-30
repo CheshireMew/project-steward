@@ -13,7 +13,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 
 1. 历史对话、纠正、完整实施过程或目标 Skill 职能边界：对话学习与自我进化。
 2. 功能、重构、迁移、打包、签名或跨层改动开始前消除返工：改动前预防。
-3. 缺陷、半迁移、重复修补、真实链路失效，或内聚、耦合、重复、上帝模块检查：根因治理。
+3. 架构正确性、前后端边界、缺陷、半迁移、重复修补、真实链路失效，或内聚、耦合、重复、上帝模块检查：根因治理。
 4. 检查、接入或修复项目与外部工具、官方格式或协议的兼容关系：外部工具兼容性。
 5. 看懂仓库、目录或源码包的用途、架构和能力，或研究参考项目：项目研究与讲解。
 6. 盘点或整理项目目录，判断真实使用、生成状态、忽略、移动、归档与删除边界：项目目录治理。
@@ -72,6 +72,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 读取 `references/change-prevention.md`、`references/change-prevention-state-and-capability.md`、`references/change-prevention-delivery-boundaries.md` 和 `references/change-prevention-verification.md`，负责目标、真源、影响图、接口、旧路退出与验收；按问题叠加：
 
 - 持久操作、队列或调度器的有界批次与积压排空、恢复、重启、成组产物，或常驻有状态服务中可发现会话与共享资源的并发准入、释放和关闭：`references/durable-operation-governance.md`
+- 数据库写入资格、业务原子性、批次失败隔离、锁外准备或配置冲突：`references/database-transaction-governance.md`
 - 任务状态、进度或自动续跑：`references/task-progress-governance.md`
 - 高成本结果需要分阶段展示、确认、连续自动执行或按上游变化失效：`references/staged-result-governance.md`
 - 同一结果由多份规格、计划、任务或研究产物表达，或涉及派生产物、语义缓存、工作单元、候选资格、配额、补位、资源池及重复 Agent 编排：`references/derived-artifact-governance.md`
@@ -95,6 +96,8 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 
 综合审计全量修复以原交接账本为结项合同。写入前读 `references/project-audit.md`、`references/project-audit-release-and-evidence.md`、`references/change-prevention.md`，核对稳定编号、完成条件与证据面；缺失、过期按原范围重建，未知开放，账本合格才写。桌面、移动或归档叠加 `references/desktop-app-governance.md`、`references/repository-directory-governance.md`。末改后重建审计账本，新证据使旧状态失效，摘要只取逐项终态；无关审计不扩张单点范围。
 
+- 架构正确性或前后端边界审查：读取 `references/project-audit.md` 的“审计架构链”，按实际表面加载专项；限定架构范围，不扩成综合审计。只要求讲解架构仍走项目研究与讲解。
+- 数据库写入资格、业务原子性、批次失败隔离、锁外准备或配置冲突：`references/database-transaction-governance.md`
 - 持久操作、队列或调度器的有界批次与积压排空、恢复，或常驻有状态服务的会话准入与释放竞争：`references/durable-operation-governance.md`
 - 任务进度或持续状态：`references/task-progress-governance.md`
 - 返工来自阶段确认缺失、确认对象漂移或变化被错误扩散：`references/staged-result-governance.md`

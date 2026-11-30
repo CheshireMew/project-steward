@@ -459,6 +459,8 @@ class BoundaryAndVerificationGovernanceTests(unittest.TestCase):
             "## 外部工具兼容性",
             1,
         )[0]
+        contract = next(block for block in route.split("\n\n")
+                        if block.startswith("综合审计全量修复"))
         ordered = (
             "综合审计全量修复以原交接账本为结项合同",
             "写入前读 `references/project-audit.md`",
@@ -468,13 +470,13 @@ class BoundaryAndVerificationGovernanceTests(unittest.TestCase):
             "末改后重建审计账本",
             "摘要只取逐项终态",
         )
-        positions = [route.index(fragment) for fragment in ordered]
+        positions = [contract.index(fragment) for fragment in ordered]
         self.assertEqual(positions, sorted(positions))
         self.assertIn(
             "无关审计不扩张单点范围",
             route,
         )
-        self.assertEqual(1, route.count("references/project-audit.md"))
+        self.assertEqual(1, contract.count("references/project-audit.md"))
 
         self.assertIn("原诊断结论成为本轮结项合同", REMEDIATION_TEXT)
         self.assertIn("修复后再回到本方法全新复查", PROJECT_AUDIT_TEXT)
