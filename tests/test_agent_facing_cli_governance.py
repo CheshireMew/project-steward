@@ -12,6 +12,17 @@ CLI_TEXT = (ROOT / "references" / "agent-facing-cli-governance.md").read_text(
 
 
 class AgentFacingCLIGovernanceTests(unittest.TestCase):
+    def test_cold_command_lifecycle_reaches_data_readiness_and_preserves_observers(self) -> None:
+        from test_project_audit_checklist import method_references, section
+
+        method = ROOT / "references" / "agent-facing-cli-governance.md"
+        body = section(method, "### 独立命令先建立所需运行资源")
+        self.assertIn("服务构造不等于已经启动", body)
+        self.assertIn("命令自有资源与借用的常驻资源", body)
+        self.assertIn("观察或帮助命令继续保持既有无启动边界", body)
+        self.assertIn("没有预热内存或活动 Web 服务的新进程", body)
+        self.assertEqual(method_references(body), ["data-consumption-contracts.md"])
+
     def test_external_agent_cli_has_one_prevention_route(self) -> None:
         prevention = SKILL_TEXT.split("## 改动前预防", 1)[1].split(
             "## 根因治理", 1

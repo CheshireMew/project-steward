@@ -14,6 +14,7 @@ DURABLE = ROOT / "references/durable-operation-governance.md"
 VERIFY = ROOT / "references/durable-operation-verification.md"
 ACTIVE = ROOT / "references/active-state-projection-governance.md"
 DELIVERY = ROOT / "references/change-prevention-delivery-boundaries.md"
+DATA = ROOT / "references/data-consumption-contracts.md"
 
 
 class RuntimeArchitectureChecklistTests(unittest.TestCase):
@@ -65,6 +66,9 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
             "change-prevention-delivery-boundaries.md",
             "active-state-projection-governance.md",
             "project-performance-governance.md",
+            "data-consumption-contracts.md",
+            "agent-facing-cli-governance.md",
+            "cache-media-and-network-performance.md",
         }
         matrix = section(AUDIT, "### 运行时边界按实际表面加载")
         self.assertEqual(set(method_references(matrix)), expected)
@@ -99,6 +103,43 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
             method_references(section(DURABLE, "## 6. 验收入口")),
         )
 
+    def test_query_projections_and_partial_commands_keep_one_write_owner(self) -> None:
+        body = self.require(
+            DATABASE, "### 查询投影与局部写入命令",
+            "脱离存储会话的数据", "依赖懒加载或携带持久写入能力的 ORM 实体",
+            "领域内部的 ORM 使用", "普通只读查询不因此变成长任务",
+            "明确变更字段、冲突基线", "未修改、显式清空与恢复继承",
+            "不得把读取投影转换为整行后重新保存", "在同一事务内读取当前记录",
+            "未修改字段及其配置来源保持", "先识别既有结果，再判断新提交资格",
+            "整体替换的命令按自身完整输入合同", "两个正式入口",
+            "后来的修改不被覆盖", "存储会话结束后仍可被正式消费者使用",
+        )
+        self.assertEqual(method_references(body), [DURABLE.name])
+
+    def test_unconfirmed_submission_reuses_original_intent_and_formal_receipt(self) -> None:
+        body = self.require(
+            DURABLE, "### 客户端未确认提交与服务端接受分开",
+            "承诺断线或刷新恢复", "在传输前按账号、工作区保存",
+            "原请求身份、目标、参数及版本基线",
+            "客户端待确认、服务端接受、执行批次和结果回执分别关联",
+            "重发原请求只确认同一意图，不授权重跑生产者",
+            "在途调用合并", "新草稿不能改写原提交",
+            "适配器验证的确定回执", "未知结果保留原意图，新决定另取身份",
+            "只接受当前归属的意图", "拒绝或明确降为内存恢复",
+            "协议与回执校验、合法失败差异归适配器", "业务去重由服务端保证",
+        )
+        self.assertEqual(set(method_references(body)), {ACTIVE.name, VERIFY.name})
+        self.require(
+            VERIFY, "## 6. 客户端未确认提交",
+            "正式客户端动作", "暂停传输并读取真实待确认存储",
+            "服务端真实提交后丢失响应", "改变当前草稿，再刷新",
+            "发送的仍是原提交，服务端业务只执行一次",
+            "同一意图加入同一在途请求", "同键不同参数",
+            "各适配器分别验证", "成功、失败和清理路径",
+            "恢复入口不能在新账号下重发旧意图", "正式存储边界写入失败",
+            "普通瞬时操作保持原流程", "内存记录代替",
+        )
+
     def test_dynamic_eligibility_is_checked_at_protected_write(self) -> None:
         self.require(
             DATABASE, "## 2. 会变化的资格在受保护写入点复核",
@@ -106,6 +147,47 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
             "冻结的用户意图与持续有效的执行资格分开",
             "另一真实事务提交资格撤销或对象变化",
             "合法并发请求仍能完成",
+        )
+
+    def test_data_contract_is_reached_only_by_applicable_governance_routes(self) -> None:
+        target = "references/data-consumption-contracts.md"
+        for heading in ("## 改动前预防", "## 根因治理"):
+            self.assertEqual(method_references(section(MAIN, heading)).count(target), 1)
+        self.assertNotIn(target, method_references(section(MAIN, "## 项目研究与讲解")))
+        matrix = section(AUDIT, "### 运行时边界按实际表面加载")
+        self.assertEqual(method_references(matrix).count(DATA.name), 1)
+        for heading in (
+            "## 1. 目录范围与资源身份分别核对",
+            "## 2. 时间在进入权威边界前保留语义",
+            "## 3. 历史恢复与实时动作使用不同消费资格",
+            "## 4. 展示快照不能替代业务就绪",
+            "## 5. 时间窗口不能用记录数量代替",
+            "## 6. 计算入口的传递副作用",
+        ):
+            owners = [path for path in (ROOT / "references").glob("*.md")
+                      if heading in path.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(owners, [DATA])
+            self.assertTrue(section(DATA, heading).partition("\n")[2].strip())
+
+    def test_data_method_delegates_existing_decisions_and_preserves_scope(self) -> None:
+        body = DATA.read_text(encoding="utf-8")
+        for owner in method_references(body):
+            self.assertTrue((DATA.parent / owner).is_file(), owner)
+        self.assertIn("普通静态内容不增加实时系统", body)
+        self.assertIn("没有期间承诺的纯样本统计保持原义", body)
+        self.assertIn("不能为了一个业务入口把所有展示接口改成等待全部来源", body)
+        self.assertIn("周期计算先明确业务日历", body)
+
+    def test_browser_and_server_constraints_keep_one_transaction_owner(self) -> None:
+        self.require(
+            DATABASE, "### 同一领域的多种存储实现",
+            "服务端数据库、浏览器本地存储", "更新造成重复",
+            "创建、更新、恢复和导入", "明确合法平台差异",
+        )
+        self.require(
+            DATABASE, "### 跨存储业务操作先确定提交边界",
+            "真实存储实例", "单个 request 成功不等于 transaction 已提交",
+            "存储关系与事务终态", "独立读取或关闭重开",
         )
 
     def test_caught_business_errors_and_outer_commit_have_distinct_scopes(self) -> None:

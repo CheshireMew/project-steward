@@ -7,6 +7,10 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 AUDIT = SKILL_ROOT / "references" / "project-audit.md"
 RELEASE = SKILL_ROOT / "references" / "project-audit-release-and-evidence.md"
+PREVENTION = SKILL_ROOT / "references" / "change-prevention.md"
+DELIVERY = SKILL_ROOT / "references" / "change-prevention-delivery-boundaries.md"
+DURABLE = SKILL_ROOT / "references" / "durable-operation-governance.md"
+VERIFICATION = SKILL_ROOT / "references" / "durable-operation-verification.md"
 
 
 def section(path: Path, heading: str) -> str:
@@ -111,6 +115,7 @@ class ProjectAuditChecklistTests(unittest.TestCase):
                  if line.startswith("| ")][2:]
         self.assertEqual(cases, [
             "目标父目录不存在", "目录存在、目标数据库缺失", "已有可用目标数据库",
+            "已有目标包含关联身份冲突",
             "备份损坏或不属于受支持的数据格式", "恢复中断或最终提交失败",
         ])
         self.assertIn("正式备份生产者、恢复 CLI/API、真实存储及当前业务消费者", restore)
@@ -170,6 +175,67 @@ class ProjectAuditChecklistTests(unittest.TestCase):
             self.assertEqual(method_references(lifecycle).count(target), 1)
             self.assertTrue((AUDIT.parent / target).is_file())
         self.assertIn("不因没有缓存而跳过", lifecycle)
+
+    def test_calculation_and_progress_checks_are_conditional_function_routes(self) -> None:
+        function_audit = section(AUDIT, "## 4. 审计功能与缺陷")
+        for trigger, owner in (
+            ("涉及业务数值或期间计算时", PREVENTION),
+            ("存在任务状态或进度输出时", AUDIT.parent / "task-progress-governance.md"),
+        ):
+            with self.subTest(trigger=trigger):
+                clause = next(value for value in function_audit.split("。")
+                              if trigger in value)
+                self.assertEqual(method_references(clause), [owner.name])
+                self.assertTrue(owner.is_file())
+                self.assertEqual(method_references(function_audit).count(owner.name), 1)
+        for heading in ("### 数值计算先明确业务口径", "### 周期计算先明确业务日历"):
+            self.assertIn(f"“{heading[4:]}”", function_audit)
+        self.assertIn("按实际运算选择检查，不展开无关组合", function_audit)
+        self.assertIn("没有任务表面时不新增进度设施", function_audit)
+
+    def test_new_method_topics_have_one_owner_and_keep_their_parent_scope(self) -> None:
+        topics = (
+            (PREVENTION, "## 1. 先写行为差异", "### 数值计算先明确业务口径"),
+            (PREVENTION, "## 1. 先写行为差异", "### 周期计算先明确业务日历"),
+            (DELIVERY, "## 2. 找到真实边界", "### 关联数据合并先确定身份映射"),
+            (DURABLE, "### 有界批次必须证明积压能够排空", "#### 通知扫描、投递与业务确认"),
+        )
+        sources = {path: path.read_text(encoding="utf-8").splitlines()
+                   for path in (SKILL_ROOT / "references").glob("*.md")}
+        for owner, parent, heading in topics:
+            with self.subTest(topic=heading):
+                self.assertEqual([path for path, lines in sources.items()
+                                  if heading in lines], [owner])
+                self.assertIn(heading, section(owner, parent).splitlines())
+                self.assertTrue(section(owner, heading).partition("\n")[2].strip())
+
+    def test_restore_conflict_route_reaches_the_record_mapping_owner(self) -> None:
+        restore = section(AUDIT, "### 备份与恢复的目标状态")
+        row = next(line for line in restore.splitlines()
+                   if line.startswith("| 已有目标包含关联身份冲突 |"))
+        self.assertEqual(method_references(row), [DELIVERY.name])
+        self.assertIn("“关联数据合并先确定身份映射”", row)
+        self.assertEqual(method_references(restore).count(DELIVERY.name), 1)
+
+    def test_notification_scan_reaches_batch_owner_and_formal_verification(self) -> None:
+        lifecycle = section(AUDIT, "## 6. 审计数据与生命周期")
+        scan = next(line for line in lifecycle.splitlines() if "恢复或通知扫描" in line)
+        self.assertIn("有界批次与积压排空合同", scan)
+        self.assertIn("投递回执与用户确认", scan)
+        self.assertEqual(method_references(lifecycle).count(DURABLE.name), 1)
+        entry = section(DURABLE, "## 6. 验收入口")
+        self.assertEqual(method_references(entry), [VERIFICATION.name])
+        evidence_heading = "## 5. 通知投递与用户确认"
+        self.assertIn(evidence_heading,
+                      section(VERIFICATION, "# 持久操作的真实验收").splitlines())
+        self.assertTrue(section(VERIFICATION, evidence_heading).partition("\n")[2].strip())
+
+    def test_comprehensive_audit_keeps_fifteen_dimensions(self) -> None:
+        coverage = section(AUDIT, "## 0. 先建立维度覆盖账本")
+        rows = [line for line in coverage.splitlines() if line.startswith("| ")]
+        dimensions = [line.split("|")[1].strip() for line in rows[2:]]
+        self.assertEqual(len(dimensions), 15)
+        self.assertEqual(len(set(dimensions)), 15)
 
 
 if __name__ == "__main__":

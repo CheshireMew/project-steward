@@ -75,6 +75,24 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
             "合法命名空间和成功注册",
             "预先构造的最终映射不算入口证据")
 
+    def test_projection_and_unconfirmed_submission_checks_reach_unique_owners(self) -> None:
+        methods = {path.name: path.read_text(encoding="utf-8") for path in REFERENCES.glob("*.md")}
+        for anchor, owner, heading in (
+            ("### Repository 边界按聚合所有权验收", "database-transaction-governance.md",
+             "### 查询投影与局部写入命令"),
+            ("### 多入口操作共享一份绑定与请求收口", "durable-operation-governance.md",
+             "### 客户端未确认提交与服务端接受分开"),
+        ):
+            with self.subTest(owner=owner):
+                boundary = ARCHITECTURE.split(anchor, 1)[1].split("\n### ", 1)[0]
+                self.assertIn(f"`{owner}`", boundary)
+                self.assertIn(heading.removeprefix("### "), boundary)
+                self.assertEqual(
+                    [name for name, text in methods.items() if heading in text.splitlines()],
+                    [owner],
+                )
+                self.assertNotIn(heading, MAIN)
+
     def test_approved_mechanisms_have_reachable_unique_method_owners(self) -> None:
         route = MAIN.split("## 根因治理", 1)[1].split("## 外部工具兼容性", 1)[0]
         binding = next(line for line in route.splitlines() if "内聚、耦合、语义重复或上帝模块" in line)

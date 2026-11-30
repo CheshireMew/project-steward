@@ -111,6 +111,14 @@ class QueryWorkloadGovernanceTests(unittest.TestCase):
                 self.assertIn(result, rules)
         self.assertIn("没有分页或范围承诺时", rules)
 
+    def test_query_order_is_owned_and_preserves_intentional_global_subsets(self) -> None:
+        rules = self.assert_owned("### 筛选、排序、计数与截断按查询语义排列")
+        self.assertIn("目标范围先进入权威查询", rules)
+        self.assertIn("超过单页或预取上限的无关记录", rules)
+        self.assertIn("计数与页面消费同一查询身份", rules)
+        self.assertIn("全局前若干项中的子集", rules)
+        self.assertIn("保留其有意截断", rules)
+
     def test_waiting_budgets_and_shared_cancellation_have_distinct_owners(self) -> None:
         rules = section(OWNER, "### 请求全过程的截止与恢复")
         for stage in (
