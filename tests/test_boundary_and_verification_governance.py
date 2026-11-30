@@ -4,6 +4,61 @@ from governance_text_fixtures import *
 
 
 class BoundaryAndVerificationGovernanceTests(unittest.TestCase):
+
+    def test_async_edit_replacement_tracks_local_revision_and_input_source(self) -> None:
+        delivery = (SKILL_ROOT / "references" / "change-prevention-delivery-boundaries.md").read_text(encoding="utf-8")
+        section = delivery.split("### 代表性规模、消费者扩散与编辑状态", 1)[1].split(
+            "### 状态提交必须到达当前活动投影", 1
+        )[0]
+        for fragment in (
+            "对象身份、编辑会话代次和本地编辑版本",
+            "覆盖内容、清除脏标记或清理草稿前均核对",
+            "切换后返回同一对象或清理中的编辑使旧许可失效",
+            "暂停正式响应",
+            "交错切换与清理验收",
+            "输入法组合状态取自实际输入源",
+            "父监听不证明子文档状态",
+            "重复加载、注册与解绑按会话幂等",
+            "不重置未结束的组合",
+            "未完成文本不被提交，结束后仍能保存",
+            "单文档控件不增加跨文档事件转发",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+
+    def test_multi_query_response_has_one_declared_read_snapshot(self) -> None:
+        verification = (SKILL_ROOT / "references" / "change-prevention-verification.md").read_text(encoding="utf-8")
+        self.assertIn("同一响应的总数、分页项和关联信息是否属于同一逻辑读取", verification)
+        storage = verification.split("### 存储关系与事务终态", 1)[1].split(
+            "### 正式消费者与断言", 1
+        )[0]
+        for fragment in (
+            "同一逻辑响应包含多条查询时",
+            "真实独立连接与受控屏障",
+            "在计数、分页和关联读取之间提交写入",
+            "各部分来自同一声明时点",
+            "只读快照不得为一致性提前取得写锁",
+            "单连接串行测试不能证明跨进程读取一致",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, storage)
+
+    def test_audit_routes_lifecycles_and_shared_snapshot_stability_early(self) -> None:
+        lifecycle = PROJECT_AUDIT_TEXT.split("## 6. 审计数据与生命周期", 1)[1].split(
+            "## 7. 审计用户界面与完整体验", 1
+        )[0]
+        self.assertEqual(1, lifecycle.count("`durable-operation-governance.md`"))
+        for fragment in (
+            "存在持久任务、后台执行、独立子进程或可并发释放的共享资源时读取",
+            "不以存在批量积压为前提",
+            "有界批次与积压排空合同",
+            "`structured-data-boundary.md` 检查深层稳定与公共形状",
+            "存在惰性内容时，同时由性能专项核对",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, lifecycle)
+        self.assertIn("身份确定后的结构化对象不能继续漂移", STRUCTURED_DATA_TEXT)
+
     def assertContains(self, text: str, fragments: tuple[str, ...]) -> None:
         for fragment in fragments:
             with self.subTest(fragment=fragment):
@@ -180,7 +235,26 @@ class BoundaryAndVerificationGovernanceTests(unittest.TestCase):
             path.relative_to(SKILL_ROOT).as_posix()
             for path in (SKILL_ROOT / "references").glob("*.md")
         }
-        self.assertEqual(routed, expected)
+        self.assertLessEqual(routed, expected)
+        sources = {"SKILL.md": MAIN_TEXT}
+        sources.update({path: (SKILL_ROOT / path).read_text(encoding="utf-8") for path in expected})
+        edges = {}
+        for owner, text in sources.items():
+            names = re.findall(r"`((?:references/)?[a-z][\w-]*\.md)`", text)
+            edges[owner] = {"references/" + name.rsplit("/", 1)[-1] for name in names} & expected
+
+        def reachable(graph):
+            found, pending = set(), ["SKILL.md"]
+            while pending:
+                for target in graph[pending.pop()] - found:
+                    found.add(target)
+                    pending.append(target)
+            return found
+
+        self.assertEqual(reachable(edges), expected)
+        missing = min(expected)
+        broken = {owner: targets - {missing} for owner, targets in edges.items()}
+        self.assertNotIn(missing, reachable(broken))
 
         for method_detail in (
             "观察到的现象或结果",

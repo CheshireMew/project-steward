@@ -19,6 +19,62 @@ CACHE_MEDIA_TEXT = (
 
 
 class ProjectPerformanceGovernanceTests(unittest.TestCase):
+
+    def test_metadata_queries_preserve_lazy_content_and_public_identity(self) -> None:
+        section = CACHE_MEDIA_TEXT.split("### 元数据读取与惰性内容分开计量", 1)[1].split(
+            "## 2. 后台切换与请求缓存", 1
+        )[0]
+        for fragment in (
+            "`structured-data-boundary.md` 唯一负责",
+            "惰性 getter、按需正文或关系展开",
+            "遍历、属性展开、复制、递归冻结、只读代理和序列化",
+            "不能为建立包装而读取全部正文",
+            "共享对象身份及现有公共消费合同",
+            "固定目标对象和查询，只增加无关对象数量",
+            "正文或块读取次数与跨边界字节",
+            "只迁移它拥有的派生状态",
+            "保持源内容、不可变历史与既有内容身份原义",
+            "没有惰性内容或相关元数据消费者时不增加投影系统",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+        self.assertNotIn("### 元数据读取与惰性内容分开计量", PERFORMANCE_TEXT)
+
+    def test_file_responses_measure_transient_reads_and_close_cancelled_streams(self) -> None:
+        section = CACHE_MEDIA_TEXT.split("## 4. HTTP 缓存与网络分层", 1)[1].split(
+            "## 5. 专项结果", 1
+        )[0]
+        for fragment in (
+            "保留缓存与单次请求的瞬时成本",
+            "冷缓存 HEAD",
+            "在正文读取前结束",
+            "Range 按合同读取所需范围",
+            "流式传输遵守背压",
+            "取消或失败后关闭流与句柄",
+            "缓存总量有上限，不能证明一次未命中",
+            "实际读取字节、瞬时分配和句柄释放",
+            "只断言没有响应正文或 Content-Length 正确不足以证明成本成立",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+
+    def test_database_preparation_keeps_short_commits_and_rechecks_sources(self) -> None:
+        section = PERFORMANCE_TEXT.split("### 批处理、数据库和后台循环", 1)[1].split(
+            "### ", 1
+        )[0]
+        for fragment in (
+            "检查事务实际持锁区间",
+            "复制、哈希、全历史扫描和聚合准备是否占住写锁",
+            "短提交事务内复核会改变结果的来源版本或变化集合",
+            "拒绝过期准备结果",
+            "独立连接占锁并从正式请求进入",
+            "等待上限、取消与重试反馈",
+            "同步等待没有拖住无关请求",
+            "业务确需锁内工作的，保留明确边界和成本证据",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+
     def test_cache_media_route_has_one_owner_and_preserves_reuse_boundaries(self) -> None:
         prevention = MAIN_TEXT.split("## 改动前预防", 1)[1].split("## 根因治理", 1)[0]
         self.assertIn("包括后台切换、缓存与图片加载", prevention)

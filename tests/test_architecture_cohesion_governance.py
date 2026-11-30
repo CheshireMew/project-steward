@@ -15,6 +15,28 @@ VERIFICATION_TEXT = (REFERENCES_ROOT / "architecture-cohesion-verification.md").
 
 
 class ArchitectureCohesionGovernanceTests(unittest.TestCase):
+
+    def test_operation_entries_preserve_eligibility_identity_and_order(self) -> None:
+        section = ARCHITECTURE_TEXT.split(
+            "### 多入口操作共享一份绑定与请求收口", 1
+        )[1].split("### 让异步工作流按业务阶段闭环", 1)[0]
+        for fragment in (
+            "结构合法与动作资格",
+            "动作资格由领域提交边界统一判断",
+            "API、CLI、调度、导入和旧入口按实际存在情况逐项核对",
+            "类型或场景允许的合法空值保留明确例外",
+            "编码与解码次数",
+            "比较器、大小写或区域规则、空值和同值次序",
+            "URL 路径段按合同编码一次",
+            "接口确有不同语义时明确声明差异",
+            "验收绕过界面",
+            "含百分号或路径分隔符的身份经过真实路由往返",
+            "相同对象集合分别经过数据库与内存消费者",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+        self.assertNotIn("结构合法与动作资格", VERIFICATION_TEXT)
+
     def test_read_only_verbs_are_a_hard_project_write_boundary(self) -> None:
         self.assertIn("按照主路由已经选定的模式执行", ARCHITECTURE_TEXT)
         self.assertIn("本方法不重新解释用户措辞", ARCHITECTURE_TEXT)

@@ -32,6 +32,26 @@ REMEDIATION_TEXT += read("references/root-cause-verification-and-closure.md")
 
 
 class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
+
+    def test_task_result_commit_uses_shared_database_atomicity(self) -> None:
+        section = DURABLE_TEXT.split(
+            "### 同库业务结果与任务终态原子提交", 1
+        )[1].split("### 生产者报错后按物理事实协调", 1)[0]
+        for fragment in (
+            "业务要求整体提交且数据、报告与任务结果同库时",
+            "同一完成所有者在同一事务内写入",
+            "提交后才确认成功",
+            "注入终态写入失败",
+            "业务与报告一起回滚",
+            "注入提交后响应丢失",
+            "回读权威任务结果",
+            "不把已提交成功改为失败",
+            "跨存储副作用按下节物理事实协调",
+            "不要求跨存储原子事务",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+
     def test_durable_operation_has_a_direct_conditional_route(self) -> None:
         reference = (
             SKILL_ROOT / "references" / "durable-operation-governance.md"
