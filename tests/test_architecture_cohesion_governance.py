@@ -129,6 +129,36 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, section)
 
+    def test_transform_merges_preserve_input_semantics(self) -> None:
+        section = ARCHITECTURE_TEXT.split("## 4. 识别真正的重复", 1)[1]
+        section = section.split("### 转换合并先明确输入语义", 1)[1].split("\n### ", 1)[0]
+        for fragment in (
+            "输入来源、语义模式、表示阶段、输出语法位置和最终消费者",
+            "模式由输入所有者明确给出",
+            "不重复同一边界的编码",
+            "实际渲染、解析或存储消费者",
+            "不同模式的合法差异仍被保留",
+            "不能证明其它位置的等价性",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+
+    def test_public_modules_close_resolution_and_activation(self) -> None:
+        section = ARCHITECTURE_TEXT.split("## 5. 设计最终边界", 1)[1]
+        section = section.split("### 公开模块入口贯通解析与加载", 1)[1].split("\n### ", 1)[0]
+        for fragment in (
+            "权威导出清单 → 类型检查、构建、测试与运行时的实际解析目标",
+            "同一导出清单派生",
+            "对应导出条件",
+            "不要求是同一物理文件",
+            "不得因重导出意外激活",
+            "不能代替运行时加载证据",
+            "ci-execution-governance.md",
+            "未获构建或运行授权时只报告对应证据缺口",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, section)
+
     def test_copied_source_consumers_route_to_existing_delivery_verification(
         self,
     ) -> None:
@@ -249,7 +279,7 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
             REFERENCES_ROOT / "change-prevention-delivery-boundaries.md"
         ).read_text(encoding="utf-8")
         temporal = delivery.split("再建立时间过程合同，而不是只写最终状态", 1)[1].split(
-            "### 代表性规模、消费者扩散与编辑状态", 1
+            "### 活动状态与消费者", 1
         )[0]
         self.assertIn("必须依次出现的可观察里程碑", temporal)
         self.assertIn("证明每个时刻而非只证明终点的验收证据", temporal)
@@ -687,6 +717,8 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
         }
         for heading in (
             "### 依赖图先核对输入与解析覆盖",
+            "### 转换合并先明确输入语义",
+            "### 公开模块入口贯通解析与加载",
             "### 相近实现先比较计量与边界合同",
             "### 共享源码迁移覆盖交付消费者",
             "### 适配器族先拆开共同政策与合法变体",

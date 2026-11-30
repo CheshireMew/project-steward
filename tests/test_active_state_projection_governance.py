@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCES = ROOT / "references"
+STATE_NAME = "active-state-projection-governance.md"
+STATE = (REFERENCES / STATE_NAME).read_text(encoding="utf-8")
+MAIN = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+CACHE = (REFERENCES / "cache-media-and-network-performance.md").read_text(encoding="utf-8")
+AUDIT = (REFERENCES / "project-audit.md").read_text(encoding="utf-8")
+DELIVERY = (REFERENCES / "change-prevention-delivery-boundaries.md").read_text(encoding="utf-8")
+REMEDIATION = (REFERENCES / "root-cause-remediation.md").read_text(encoding="utf-8")
+
+
+def section(text: str, heading: str) -> str:
+    return text.split(heading, 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
+
+
+class ActiveStateProjectionGovernanceTests(unittest.TestCase):
+    def assert_details(self, text: str, *details: str) -> None:
+        for detail in details:
+            with self.subTest(detail=detail):
+                self.assertIn(detail, text)
+
+    def test_state_contract_has_one_owner_and_all_active_routes(self) -> None:
+        texts = {p.name: p.read_text(encoding="utf-8") for p in REFERENCES.glob("*.md")}
+        for heading in (
+            "### 代表性规模、消费者扩散与编辑状态",
+            "### 状态提交必须到达当前活动投影",
+            "### 编辑表示切换与策略边界",
+            "### 查询结果与派生位置",
+            "### 多来源保存状态",
+        ):
+            with self.subTest(heading=heading):
+                self.assertEqual([name for name, text in texts.items() if heading in text.splitlines()], [STATE_NAME])
+        prevention = MAIN.split("## 改动前预防", 1)[1].split("## 根因治理", 1)[0]
+        remediation = MAIN.split("## 根因治理", 1)[1].split("## 外部工具兼容性", 1)[0]
+        lifecycle = AUDIT.split("## 6. 审计数据与生命周期", 1)[1].split("## 7.", 1)[0]
+        for route in (prevention, remediation, lifecycle, REMEDIATION, section(DELIVERY, "### 活动状态与消费者")):
+            self.assertIn(STATE_NAME, route)
+        query = CACHE.split("## 2. 后台切换与请求缓存", 1)[1].split("## 3.", 1)[0]
+        self.assertIn(STATE_NAME, query)
+        self.assert_details(DELIVERY, "没有这些表面或状态时不增加专项", "本方法继续负责公共边界和时间过程")
+
+    def test_retained_editor_checks_both_content_branches_and_real_handoff(self) -> None:
+        contract = section(STATE, "### 编辑表示切换与策略边界")
+        self.assert_details(contract,
+            "仅初始化一次的参数", "策略插件退出", "排空尚未提交的输入",
+            "内容未改变时", "内容已经改变时", "当前本地版本",
+            "当前输入的大小、先前实例的创建条件和切换后的处理策略",
+            "策略边界两侧及跨界往返", "保留实例的真实生命周期",
+            "切回后立即继续输入", "正式保存和重开消费者", "未改分支另核对撤销历史",
+            "只有一种表示且不切换策略的普通编辑，不增加重建机制")
+
+    def test_query_state_requires_success_before_empty_and_fresh_position_recovery(self) -> None:
+        contract = section(STATE, "### 查询结果与派生位置")
+        self.assert_details(contract,
+            "是否已有成功结果", "初次加载或后台刷新", "只有成功结果才能证明零条",
+            "当前查询的新鲜权威结果", "页码、游标和选中身份", "协调目标缓存",
+            "读取失败保持未知", "迟到的校正不得接管", "初次读取失败",
+            "带旧结果的刷新失败", "从产品的重试入口取得新结果",
+            "没有分页、游标或选择时只检查实际存在的查询状态")
+
+    def test_composite_save_feedback_keeps_operation_scope_and_required_receipts(self) -> None:
+        contract = section(STATE, "### 多来源保存状态")
+        self.assert_details(contract,
+            "操作身份、修订和必要完成回执", "由一个状态所有者派生总体反馈",
+            "已保存在本地、已同步和已应用是不同事实",
+            "脏修订、离线、重试、失败或未完成", "不让无关操作的错误接管当前表面",
+            "返回旧修订", "只有这时才允许总体投影为已完成",
+            "durable-operation-governance.md", "hard-to-reproduce-diagnostics.md")
+
+    def test_request_deadline_is_owned_by_network_method_and_audit_does_not_require_cache(self) -> None:
+        heading = "### 请求全过程的截止与恢复"
+        owners = [p.name for p in REFERENCES.glob("*.md") if heading in p.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, ["cache-media-and-network-performance.md"])
+        lifecycle = AUDIT.split("## 6. 审计数据与生命周期", 1)[1].split("## 7.", 1)[0]
+        self.assert_details(lifecycle, "cache-media-and-network-performance.md", "不因没有缓存而跳过")
+        contract = section(CACHE, heading)
+        self.assert_details(contract,
+            "初始化、排队或连接到响应头、响应体读取和必要解析",
+            "不能每经过一个阶段就重新获得完整预算", "持续流式操作按自身",
+            "清理计时器、流、订阅及在途标记", "迟到完成不能覆盖新尝试",
+            "服务端初始状态曾禁用控件", "重试重新取得真实前置能力",
+            "客户端等待超时不能证明服务端写入没有发生",
+            "保留原操作身份和输入", "只读请求不增加持久任务或恢复设施",
+            "分别暂停响应头、响应体", "服务端已提交但确认丢失")
+
+    def test_semantic_cache_route_reuses_existing_dependency_owner(self) -> None:
+        reuse = CACHE.split("## 1. 内容复用与信任边界", 1)[1].split("## 2.", 1)[0]
+        self.assertEqual(reuse.count("`derived-artifact-governance.md`"), 1)
+        self.assert_details(reuse, "独立于主对象版本变化", "不可变历史或准备与提交分离", "对象引用未变不免除该专项")
+        derived = (REFERENCES / "derived-artifact-governance.md").read_text(encoding="utf-8")
+        self.assertIn("### 活动读取缓存必须覆盖它实际返回的全部事实", derived)
+        self.assertNotIn("### 活动读取缓存必须覆盖它实际返回的全部事实", CACHE)
+
+
+if __name__ == "__main__":
+    unittest.main()

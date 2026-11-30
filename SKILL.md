@@ -76,6 +76,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 - 高成本结果需要分阶段展示、确认、连续自动执行或按上游变化失效：`references/staged-result-governance.md`
 - 同一结果由多份规格、计划、任务或研究产物表达，或涉及派生产物、语义缓存、工作单元、候选资格、配额、补位、资源池及重复 Agent 编排：`references/derived-artifact-governance.md`
 - 性能计划或提速：`references/project-performance-governance.md`，包括后台切换、缓存与图片加载。
+- 保留编辑器、表示或规模策略切换、动态查询位置、异步查询与保存反馈：`references/active-state-projection-governance.md`
 - 项目级 CI 的验证计划、执行环境缓存、测试资源分层、耗时分片、早失败和精准重跑：`references/ci-execution-governance.md`
 - 大型媒体、缓存、测试证据、下载、模型或中间产物会持续写盘，或用户要求把预防能力写进生产项目：`references/production-storage-governance.md`
 - 运行中配置会重建共享服务、provider、存储根或组合图：`references/runtime-generation-governance.md`
@@ -107,7 +108,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 - 可视层级、变换、动效所有权或输入能力，以及运行画面与浏览器验收：界面专项交给 `$ui-craft`；项目跨层根因仍在本路径处理。
 - 大型媒体、缓存、测试证据、下载、模型或中间产物造成容量增长、跨根散落或无主残留：`references/production-storage-governance.md`
 - 事件、版本、历史或缓存把计划影响范围误当成实际变更事实：`references/change-prevention.md` 的“计划范围与实际变更事实分离”合同
-- 局部状态、心跳或遥测更新覆盖、清空了未声明字段，或者消费者无法区分完整快照与局部补丁：`references/change-prevention.md` 的活动投影更新合同
+- 局部状态、心跳或遥测更新、编辑表示切换、查询位置或保存反馈失真：`references/active-state-projection-governance.md` 的活动投影更新与状态交接合同
 - 源码、README、脚本、测试或配置硬编码本机与部署事实：`references/change-prevention.md` 的项目运行配置边界；用户机器事实同时读取 `references/user-environment-governance.md`
 - 内聚、耦合、语义重复或上帝模块：依次读 `references/architecture-cohesion-governance.md` 和 `references/architecture-cohesion-verification.md`；公共接口、组合根或控制器拆分前完成成员与协作者迁移账本及全部消费者清单；异步初始化、重置或调度变化先落实 `references/change-prevention-delivery-boundaries.md` 的时间过程合同；门槛未满足不得写入。
 - 持续同步上游且可能修改上游所有路径：写入前读 `references/source-fork-and-ecosystem-adoption.md`

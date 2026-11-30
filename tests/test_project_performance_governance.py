@@ -32,6 +32,8 @@ class ProjectPerformanceGovernanceTests(unittest.TestCase):
             "共享对象身份及现有公共消费合同",
             "固定目标对象和查询，只增加无关对象数量",
             "正文或块读取次数与跨边界字节",
+            "命中、无结果和未触发分支",
+            "零读取或明确上限",
             "只迁移它拥有的派生状态",
             "保持源内容、不可变历史与既有内容身份原义",
             "没有惰性内容或相关元数据消费者时不增加投影系统",
@@ -83,6 +85,7 @@ class ProjectPerformanceGovernanceTests(unittest.TestCase):
         )[0]
         self.assertEqual(surface.count("`cache-media-and-network-performance.md`"), 1)
         self.assertIn("固定读取", surface)
+        self.assertIn("惰性内容读取", surface)
         self.assertIn("本方法继续负责性能范围、测量及二次复审", surface)
         reuse = CACHE_MEDIA_TEXT.split("## 1. 内容复用与信任边界", 1)[1].split(
             "## 2. 后台切换与请求缓存", 1
@@ -123,6 +126,17 @@ class ProjectPerformanceGovernanceTests(unittest.TestCase):
         ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, query)
+
+        heading = "### 事务缓存与读取一致性"
+        transaction = query.split(heading, 1)[1]
+        self.assertNotIn(heading, PERFORMANCE_TEXT)
+        for fragment in (
+            "数据、已加载标记和匹配结果", "同一提交与回滚边界",
+            "外层事务", "相同身份重复查询", "交替读取新旧版本",
+            "`change-prevention-state-and-capability.md`",
+        ):
+            with self.subTest(fragment=fragment):
+                self.assertIn(fragment, transaction)
 
     def test_image_performance_proves_final_download_without_rewriting_source_identity(self) -> None:
         images = CACHE_MEDIA_TEXT.split("## 3. 图片生产到实际下载", 1)[1].split(
@@ -229,6 +243,8 @@ class ProjectPerformanceGovernanceTests(unittest.TestCase):
         positions = [contract.index(fragment) for fragment in ordered]
         self.assertEqual(positions, sorted(positions))
         for fragment in (
+            "基线读取器、依赖和缓存均绑定自身版本",
+            "差分比较只规范化无语义表示，保留业务顺序",
             "不得反复覆盖同一个报告文件",
             "不能用“性能通过”代替“采集完成”",
             "Brotli 与 Gzip 分别执行对应的内容协商探针",

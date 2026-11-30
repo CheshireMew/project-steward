@@ -6,7 +6,7 @@ from governance_text_fixtures import *
 class BoundaryAndVerificationGovernanceTests(unittest.TestCase):
 
     def test_async_edit_replacement_tracks_local_revision_and_input_source(self) -> None:
-        delivery = (SKILL_ROOT / "references" / "change-prevention-delivery-boundaries.md").read_text(encoding="utf-8")
+        delivery = (SKILL_ROOT / "references" / "active-state-projection-governance.md").read_text(encoding="utf-8")
         section = delivery.split("### 代表性规模、消费者扩散与编辑状态", 1)[1].split(
             "### 状态提交必须到达当前活动投影", 1
         )[0]

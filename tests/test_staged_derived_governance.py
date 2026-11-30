@@ -176,6 +176,49 @@ class StagedResultGovernanceTests(unittest.TestCase):
 
 
 class DerivedArtifactGovernanceTests(unittest.TestCase):
+    def test_historical_restore_keeps_one_owner_and_original_identity(self) -> None:
+        heading = "### 不可变历史与可重建投影分开恢复"
+        owners = [
+            path.name for path in (SKILL_ROOT / "references").glob("*.md")
+            if heading in path.read_text(encoding="utf-8").splitlines()
+        ]
+        self.assertEqual(owners, ["derived-artifact-governance.md"])
+        contract = DERIVED_TEXT.split(heading, 1)[1].split("### 定性评审", 1)[0]
+        for detail in (
+            "原始清单、原始内容和内容身份", "派生索引或投影",
+            "原有幂等或冲突合同", "连续执行两次", "关闭重开后再读",
+            "中途注入失败", "历史与活动状态按原回滚合同保留",
+        ):
+            with self.subTest(detail=detail):
+                self.assertIn(detail, contract)
+        matrix = DERIVED_TEXT.split("## 10. 真实验证矩阵", 1)[1]
+        self.assertIn("**不可变历史恢复**：存在该合同才执行第 2 节", matrix)
+        cache = (SKILL_ROOT / "references" / "cache-media-and-network-performance.md").read_text(encoding="utf-8")
+        self.assertEqual(cache.count("`derived-artifact-governance.md`"), 1)
+        self.assertIn("不可变历史或准备与提交分离", cache)
+
+    def test_prepared_reuse_keeps_dependencies_alive_until_commit(self) -> None:
+        heading = "### 复用依赖覆盖准备到提交的生命期"
+        owners = [
+            path.name for path in (SKILL_ROOT / "references").glob("*.md")
+            if heading in path.read_text(encoding="utf-8").splitlines()
+        ]
+        self.assertEqual(owners, ["derived-artifact-governance.md"])
+        contract = DERIVED_TEXT.split(heading, 1)[1].split("### 重复生成", 1)[0]
+        for detail in (
+            "真正依赖身份、所有者、可回收点和保证区间",
+            "固定生命期", "足以重建的完整载荷", "提交边界重验",
+            "源内容仍存活代替特定派生对象存活", "按合同原子失败",
+            "没有复用依赖时，不增加租约和恢复设施",
+        ):
+            with self.subTest(detail=detail):
+                self.assertIn(detail, contract)
+        matrix = DERIVED_TEXT.split("## 10. 真实验证矩阵", 1)[1]
+        self.assertIn("**准备后依赖退出**", matrix)
+        self.assertIn("源内容仍在而特定设置或绑定上下文的派生对象退出", matrix)
+        output = DERIVED_TEXT.split("## 11. 输出合同", 1)[1]
+        self.assertIn("可回收点、可用性保证与失败终态", output)
+
     def test_unit_completion_has_one_owner_on_existing_routes(self) -> None:
         heading = "### 单元完成必须核对产物来源"
         owners = [

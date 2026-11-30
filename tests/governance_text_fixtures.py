@@ -77,6 +77,7 @@ PREVENTION_TEXT += "".join(
     for name in (
         "change-prevention-state-and-capability.md",
         "change-prevention-delivery-boundaries.md",
+        "active-state-projection-governance.md",
         "change-prevention-verification.md",
     )
 )
