@@ -765,7 +765,8 @@ class RuntimeAndAuditGovernanceTests(unittest.TestCase):
             with self.subTest(audit_fragment=fragment):
                 self.assertIn(fragment, PROJECT_AUDIT_TEXT)
 
-        self.assertIn("治理项目变更", AGENT_TEXT)
+        self.assertIn("审计", AGENT_TEXT)
+        self.assertIn("变更预防", AGENT_TEXT)
 
 
 if __name__ == "__main__":
