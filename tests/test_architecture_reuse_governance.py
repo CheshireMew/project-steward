@@ -37,6 +37,47 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
             "正式组合根产生业务消费者",
             "注入依赖的实际能力与最终接口")
 
+    def test_numeric_candidates_reach_contract_comparison_and_existing_artifact_owner(self) -> None:
+        heading = "### 数值实现按目标合同对照"
+        comparison = ARCHITECTURE.split("### 相近实现先比较计量与边界合同", 1)[1].split("\n### ", 1)[0]
+        self.assert_details(comparison, "数值计算候选", heading.removeprefix("### "))
+        verification = section(VERIFICATION, heading).split("\n### ", 1)[0]
+        self.assert_details(verification,
+            "目标合同与证据", "单位与缩放", "采样间隔与顺序",
+            "初始化及预热长度", "缺失与非有限值", "零分母",
+            "舍入及绝对或相对容差", "正式规格、正式消费者与既有兼容承诺",
+            "不能任选一份实现作基准", "合法算法变体保留独立语义",
+            "同一组有区分力的输入经正式入口", "最新值与序列、主路与回退",
+            "仅在目标合同承诺等价时", "恒定与变化序列",
+            "恰好达到预热和不足", "全部正式消费者采用目标合同")
+        owner = "derived-artifact-governance.md"
+        self.assertEqual(verification.count(f"`{owner}`"), 1)
+        self.assertIn("版本与缓存失效", verification)
+        self.assertTrue((REFERENCES / owner).is_file())
+        owners = [path.name for path in REFERENCES.glob("*.md")
+                  if heading in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, [VERIFICATION_NAME])
+
+    def test_implicit_dependencies_preserve_provenance_and_supported_entry_scopes(self) -> None:
+        heading = "### 隐式依赖保留资源来源"
+        responsibility = section(ARCHITECTURE, "## 2. 建立职责与依赖图")
+        runtime = responsibility.split("### 依赖图先核对输入与解析覆盖", 1)[0]
+        self.assert_details(runtime, "全局、线程局部及上下文", heading.removeprefix("### "))
+        verification = section(VERIFICATION, heading).split("\n### ", 1)[0]
+        self.assert_details(verification,
+            "全局、线程局部、`ContextVar`", "资源来源、选择者、绑定顺序",
+            "作用域与解除绑定责任", "资源复用保留唯一生命周期所有者",
+            "不能靠重新创建第二个实例掩盖",
+            "合法的请求或追踪上下文不强制改为构造注入",
+            "实际支持的 CLI、后台任务、独立构造及正式组合入口",
+            "核对协作者实例身份", "有效绑定取得预期资源",
+            "缺失绑定按既定合同明确失败或使用有来源的合法默认",
+            "交错或解除绑定后不串用资源", "不据此新增项目未承诺的入口")
+        self.assertIn("### 资源复用保留唯一生命周期所有者", VERIFICATION)
+        owners = [path.name for path in REFERENCES.glob("*.md")
+                  if heading in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, [VERIFICATION_NAME])
+
     def test_semantic_candidates_include_partial_flows_and_preserve_distinct_versions(self) -> None:
         comparison = section(ARCHITECTURE, "## 4. 识别真正的重复").split("### 转换合并", 1)[0]
         self.assert_details(comparison,
