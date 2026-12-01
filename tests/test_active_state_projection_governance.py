@@ -10,7 +10,7 @@ STATE_NAME = "active-state-projection-governance.md"
 STATE = (REFERENCES / STATE_NAME).read_text(encoding="utf-8")
 MAIN = (ROOT / "SKILL.md").read_text(encoding="utf-8")
 CACHE = (REFERENCES / "cache-media-and-network-performance.md").read_text(encoding="utf-8")
-AUDIT = (REFERENCES / "project-audit.md").read_text(encoding="utf-8")
+DATA_AUDIT = (REFERENCES / "project-audit-data-and-lifecycle.md").read_text(encoding="utf-8")
 DELIVERY = (REFERENCES / "change-prevention-delivery-boundaries.md").read_text(encoding="utf-8")
 REMEDIATION = (REFERENCES / "root-cause-remediation.md").read_text(encoding="utf-8")
 
@@ -35,17 +35,38 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
             "### 异步请求的全部副作用共享当前身份",
             "### 多来源保存状态",
             "### 共享限制与等待状态",
+            "### 当前未解决状态与尝试历史",
+            "### 可见集合与运行依赖分开",
         ):
             with self.subTest(heading=heading):
                 self.assertEqual([name for name, text in texts.items() if heading in text.splitlines()], [STATE_NAME])
         prevention = MAIN.split("## 改动前预防", 1)[1].split("## 根因治理", 1)[0]
         remediation = MAIN.split("## 根因治理", 1)[1].split("## 外部工具兼容性", 1)[0]
-        lifecycle = AUDIT.split("## 6. 审计数据与生命周期", 1)[1].split("## 7.", 1)[0]
+        lifecycle = DATA_AUDIT.split("## 6. 审计数据与生命周期", 1)[1].split("## 7.", 1)[0]
         for route in (prevention, remediation, lifecycle, REMEDIATION, section(DELIVERY, "### 活动状态与消费者")):
             self.assertIn(STATE_NAME, route)
         query = CACHE.split("## 2. 后台切换与请求缓存", 1)[1].split("## 3.", 1)[0]
         self.assertIn(STATE_NAME, query)
         self.assert_details(DELIVERY, "没有这些表面或状态时不增加专项", "本方法继续负责公共边界和时间过程")
+
+    def test_current_alerts_resolve_only_matching_attempts_and_keep_history(self) -> None:
+        contract = section(STATE, "### 当前未解决状态与尝试历史")
+        self.assert_details(contract,
+            "业务意图、输入与参数身份、执行尝试和替代关系",
+            "不可把历史失败数量直接当作当前失败数量",
+            "同一范围的合法重试成功后", "保留原失败、诊断和尝试关系",
+            "无关操作的成功不能清除未解决失败", "累计失败历史时保留该语义",
+            "经正式入口失败后成功重试", "重开后原诊断仍可查",
+            "保留一项无关失败", "旧尝试的迟到结果")
+
+    def test_visibility_filter_preserves_dependencies_and_user_imports(self) -> None:
+        contract = section(STATE, "### 可见集合与运行依赖分开")
+        self.assert_details(contract,
+            "正式来源、角色或内部标记", "不能仅凭文件名、扩展名或尺寸识别",
+            "不能删除文件、解除时间线或文档引用", "同名用户导入项同时存在",
+            "列表、搜索、筛选和计数消费者", "前者按合同隐藏、后者仍可见",
+            "预览、保存重开及本次受影响的导出消费者",
+            "没有隐藏要求时", "未受影响的完整链路不因此追加")
 
     def test_retained_editor_checks_both_content_branches_and_real_handoff(self) -> None:
         contract = section(STATE, "### 编辑表示切换与策略边界")
@@ -164,7 +185,7 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
         heading = "### 请求全过程的截止与恢复"
         owners = [p.name for p in REFERENCES.glob("*.md") if heading in p.read_text(encoding="utf-8").splitlines()]
         self.assertEqual(owners, ["cache-media-and-network-performance.md"])
-        lifecycle = AUDIT.split("## 6. 审计数据与生命周期", 1)[1].split("## 7.", 1)[0]
+        lifecycle = DATA_AUDIT.split("## 6. 审计数据与生命周期", 1)[1].split("## 7.", 1)[0]
         self.assert_details(lifecycle, "cache-media-and-network-performance.md", "不因没有缓存而跳过")
         contract = section(CACHE, heading)
         self.assert_details(contract,

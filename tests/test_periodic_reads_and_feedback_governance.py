@@ -30,7 +30,7 @@ class PeriodicReadsAndFeedbackGovernanceTests(unittest.TestCase):
         performance = section(
             texts["project-performance-governance.md"], "### 数据、缓存、媒体和网络"
         )
-        lifecycle = section(texts["project-audit.md"], "## 6. 审计数据与生命周期")
+        lifecycle = section(texts["project-audit-data-and-lifecycle.md"], "## 6. 审计数据与生命周期")
         for route in (performance, lifecycle):
             self.assertEqual(route.count(OWNER), 1)
         for trigger in ("轮询", "提示等待", "固定读取"):

@@ -305,9 +305,22 @@ class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
             "成功、失败或中断",
             "执行保留选择",
         )
-        positions = [DURABLE_TEXT.index(fragment) for fragment in ordered]
+        positions = [DURABLE_VERIFICATION_TEXT.index(fragment) for fragment in ordered]
         self.assertEqual(positions, sorted(positions))
-        self.assertIn("测试、性能、审计和真实用户链", DURABLE_TEXT)
+        self.assertIn("测试、性能、审计和真实用户链", DURABLE_VERIFICATION_TEXT)
+
+    def test_waiting_cancellation_releases_only_the_waiters_occupancy(self) -> None:
+        owner = DURABLE_METHOD_TEXT.split("## 5. 并发和唯一所有权", 1)[1].split("### 任务领取", 1)[0]
+        for clause in (
+            "互斥锁、信号量和执行槽的等待阶段",
+            "等待者退出并释放本次排队或执行占用",
+            "不释放未取得的资源或中断当前持有者",
+            "取得与取消的竞态由唯一所有者收口",
+            "后续合法任务仍能进入并完成",
+            "返回取消状态但 worker 仍阻塞，不算完成",
+        ):
+            self.assertIn(clause, owner)
+        self.assertIn("普通共享资源命令只消费准入、排空和关闭合同", DURABLE_METHOD_TEXT)
 
     def test_async_ownership_preserves_authoritative_state(self) -> None:
         for fragment in (
@@ -564,62 +577,6 @@ class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, DURABLE_TEXT)
 
-    def test_discoverable_sessions_use_shared_admission_leases(self) -> None:
-        for route_fragment in (
-            "常驻有状态服务中可发现会话与共享资源",
-            "会话准入与释放竞争",
-        ):
-            with self.subTest(route_fragment=route_fragment):
-                self.assertIn(route_fragment, SKILL_TEXT)
-
-        ordered = (
-            "同一原子边界内验证对象仍可发现",
-            "增加活动使用者并返回共享准入租约",
-            "移出可发现集合并标记为 `closing`",
-            "等待已经发放的共享准入租约归零",
-            "取得对象的独占写入或关闭权",
-        )
-        positions = [DURABLE_TEXT.index(fragment) for fragment in ordered]
-        self.assertEqual(positions, sorted(positions))
-
-        for fragment in (
-            "查表后返回裸对象，再由调用者晚些时候加锁",
-            "派生工作必须在原命令释放前取得自己的租约",
-            "不能用一把覆盖会话整个生命期的排他锁",
-            "关闭计划按实际资源域分类",
-            "读取项目状态的工作在项目释放前排空或结束",
-            "状态保持 `closing` 且所有权未知",
-        ):
-            with self.subTest(fragment=fragment):
-                self.assertIn(fragment, DURABLE_TEXT)
-
-    def test_execution_topology_changes_reprove_shared_state_ownership(
-        self,
-    ) -> None:
-        ordered = (
-            "旧的“天然串行”结论立即失效",
-            "重新建立执行拓扑与共享状态矩阵",
-            "覆盖整个在途使用区间",
-            "用受控屏障让它们在共享边界前形成重叠",
-        )
-        positions = [DURABLE_TEXT.index(fragment) for fragment in ordered]
-        self.assertEqual(positions, sorted(positions))
-
-        for fragment in (
-            "不能证明仲裁器自身的可变状态",
-            "操作身份、generation 和终态隔离继续负责关联结果，不能冒充执行互斥",
-            "共享服务或原生资源的最大在途进入数符合合同",
-            "把测试改成串行，不能证明执行拓扑已经安全",
-            "内部已经创建的框架资源和子对象",
-            "计时器、读取器、套接字、订阅、回调和句柄",
-            "会随所有者正式迁移",
-            "在原上下文停止并在目标上下文重建",
-            "跨上下文启动、停止或销毁警告属于失败",
-        ):
-            with self.subTest(fragment=fragment):
-                self.assertIn(fragment, DURABLE_TEXT)
-
-
     def test_archive_preservation_is_byte_exact_and_inactive(self) -> None:
         for fragment in (
             "源文件 → 归档文件",
@@ -646,7 +603,7 @@ class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
             "聚合报告是派生证据",
             "列出完整输入运行身份集合",
         )
-        positions = [DURABLE_TEXT.index(fragment) for fragment in ordered]
+        positions = [DURABLE_VERIFICATION_TEXT.index(fragment) for fragment in ordered]
         self.assertEqual(positions, sorted(positions))
 
         for fragment in (

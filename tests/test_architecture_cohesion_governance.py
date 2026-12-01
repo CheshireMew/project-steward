@@ -692,10 +692,10 @@ class ArchitectureCohesionGovernanceTests(unittest.TestCase):
     def test_fault_injection_substitutes_reach_the_intended_failure_stage(
         self,
     ) -> None:
-        section = ARCHITECTURE_TEXT.split(
-            "### 可选能力按独立支持面拆分公共合同",
+        section = VERIFICATION_TEXT.split(
+            "### 测试依赖和失败作用域随成员迁移",
             1,
-        )[1].split("验收至少包含一个完整能力实现", 1)[0]
+        )[1].split("## 7. 真实验证", 1)[0]
         for fragment in (
             "故障注入替身必须先按最终合同完成参数、协作者和对象身份绑定",
             "已经到达原定故障注入阶段",

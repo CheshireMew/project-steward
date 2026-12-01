@@ -15,6 +15,9 @@ VERIFY = ROOT / "references/durable-operation-verification.md"
 ACTIVE = ROOT / "references/active-state-projection-governance.md"
 DELIVERY = ROOT / "references/change-prevention-delivery-boundaries.md"
 DATA = ROOT / "references/data-consumption-contracts.md"
+DESKTOP = ROOT / "references/desktop-window-lifecycle-and-verification.md"
+TRANSPORT = ROOT / "references/runtime-message-transport-governance.md"
+STRUCTURED = ROOT / "references/structured-data-boundary.md"
 
 
 class RuntimeArchitectureChecklistTests(unittest.TestCase):
@@ -69,6 +72,8 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
             "data-consumption-contracts.md",
             "agent-facing-cli-governance.md",
             "cache-media-and-network-performance.md",
+            "runtime-message-transport-governance.md",
+            "desktop-window-lifecycle-and-verification.md",
         }
         matrix = section(AUDIT, "### 运行时边界按实际表面加载")
         self.assertEqual(set(method_references(matrix)), expected)
@@ -88,6 +93,16 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
             "### 任务领取跨越提交与交接": DURABLE,
             "### 异步请求的全部副作用共享当前身份": ACTIVE,
             "### 公开操作的响应合同必须完整可消费": DELIVERY,
+            "### 初始化恢复不授予可写资格": ACTIVE,
+            "### 延迟编辑提交与撤销分组": ACTIVE,
+            "### 活动操作复用核对当前输入与状态": DURABLE,
+            "### 提交后的附属维护不改写业务终态": DURABLE,
+            "### 恢复、就绪与可写状态分开": DESKTOP,
+            "### 失效连接必须结束真实传输": TRANSPORT,
+            "### 数值类型之后还要满足领域不变量": STRUCTURED,
+            "### 派生文件按真实格式与用途交付": DELIVERY,
+            "### 验证运行证据的保留生命周期": VERIFY,
+            "### 证据消费绑定明确运行身份": VERIFY,
         }
         sources = {
             path: path.read_text(encoding="utf-8").splitlines()
@@ -297,6 +312,133 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
             "正式 handler 和序列化器产生真实返回",
             "实际 HTTP 或对应传输边界",
             "mock 掉后端响应", "structured-data-boundary.md",
+        )
+
+    def test_runtime_surface_routes_include_drafts_connections_and_file_delivery(self) -> None:
+        matrix = section(AUDIT, "### 运行时边界按实际表面加载")
+        for label, owner in (
+            ("| 异步查询或保存反馈、命令或延迟草稿", ACTIVE),
+            ("| 消息或持续事件连接", TRANSPORT),
+            ("| 桌面恢复与退出", DESKTOP),
+            ("| 前后端共享 HTTP 或其它公开操作、文件交付", DELIVERY),
+        ):
+            row = next(line for line in matrix.splitlines() if line.startswith(label))
+            self.assertEqual(method_references(row), [owner.name])
+        self.assertIn("不扩成界面改版、发布或全仓测试", section(AUDIT, "## 5. 审计架构链"))
+
+    def test_recovery_failure_preserves_storage_and_current_edits(self) -> None:
+        self.require(
+            ACTIVE, "### 初始化恢复不授予可写资格",
+            "成功无记录", "空的内存初值不能证明磁盘没有旧数据",
+            "不能把初始化标为完成并启动自动保存",
+            "同一初始化所有者合并并发读取", "本代写回资格",
+            "待合并变更", "旧状态与等待期间的合法修改",
+        )
+        self.require(
+            ACTIVE, "### 多来源保存状态",
+            "按正式写入口的回执语义判断", "`false`、拒绝对象或类型化失败",
+            "Promise 正常结束或没有抛异常不等于成功",
+            "保存期间产生的新修改不能被旧成功清空",
+            "原文件、内存内容与反馈",
+        )
+
+    def test_deferred_commits_and_edit_history_use_content_identity(self) -> None:
+        self.require(
+            ACTIVE, "### 延迟编辑提交与撤销分组",
+            "防抖、失焦、行复用或卸载清理", "编辑会话代次",
+            "段落或记录身份及基线版本", "不能只保存行号、路径、文本或当前回调",
+            "同一路径重开", "在真正写入边界复核绑定",
+            "当前文档的正常失焦与卸载仍按原合同提交",
+            "相邻编辑版本", "时间间隔只是条件之一",
+            "新分支并使旧重做失效", "输入 → 撤销或重做 → 立即输入",
+        )
+
+    def test_activity_reuse_preserves_replay_and_original_execution_plan(self) -> None:
+        self.require(
+            DURABLE, "### 活动操作复用核对当前输入与状态",
+            "显式幂等键重放与新的用户提交", "请求 JSON 相同不证明",
+            "原始来源内容身份", "影响结果的配置指纹",
+            "旧任务的输入副本或快照未变", "不能替当前原始来源背书",
+            "显式恢复仍使用旧计划", "取消、删除或替代",
+            "存在性、状态、版本和当前归属", "不因上述比较重跑业务",
+        )
+        self.require(
+            DURABLE, "### 提交后的附属维护不改写业务终态",
+            "不能在失败后把必需成员改成可选", "业务终态已经持久提交后",
+            "不合法的终态转换", "不持续占住已完成业务的执行名额",
+            "业务副作用只发生一次", "通过同一执行器完成下一项合法操作",
+        )
+        self.require(
+            VERIFY, "## 8. 活动复用与提交后维护",
+            "未变输入", "改变原始输入内容、有效配置或生产者身份",
+            "交错复用校验与取消、删除或替代", "执行器能完成下一项任务",
+            "必需结果成员失败仍按原完成合同处理",
+        )
+
+    def test_startup_recovery_and_independent_teardown_preserve_real_gates(self) -> None:
+        self.require(
+            DESKTOP, "### 恢复、就绪与可写状态分开",
+            "真实依赖", "尚被就绪门槛禁用", "已经存活的生命周期所有者",
+            "不可恢复错误仍形成准确失败", "不额外调用业务 API",
+            "未恢复时不能发布可调用状态", ACTIVE.name,
+        )
+        self.require(
+            DESKTOP, "## 1. 关闭语义",
+            "按依赖关系区分", "继续尝试不依赖它的其它释放",
+            "最后汇总全部失败和仍占用的资源",
+            "不绕过上面的保存门槛", "生产者尚未排空",
+        )
+
+    def test_failed_subscription_ends_transport_before_reconnection(self) -> None:
+        self.require(
+            TRANSPORT, "### 失效连接必须结束真实传输",
+            "广播发送失败或超时", "移出订阅登记和结束真实传输是两个动作",
+            "不能只从广播名单移除", "不重放结果不确定的业务操作",
+            "正式发布和真实通道", "从正常入口重新订阅",
+            "新状态到达重连消费者", "健康订阅者仍可继续接收",
+        )
+
+    def test_numeric_conversion_keeps_domain_constraints_after_rounding(self) -> None:
+        self.require(
+            STRUCTURED, "### 数值类型之后还要满足领域不变量",
+            "由领域 schema 或唯一转换器声明", "通用解析器不另建业务规则",
+            "按领域合同", "单位转换和舍入之后再次核对",
+            "合法的小权重不能被舍成零或反向区间",
+            "当前粒度无法表达全部必需结果时明确拒绝",
+            "结构与类型均合法但违反领域关系",
+            "没有业务数值语义的普通 JSON 不增加这组规则",
+        )
+
+    def test_derived_files_keep_codec_capability_and_writeback_role(self) -> None:
+        self.require(
+            DELIVERY, "### 派生文件按真实格式与用途交付",
+            "实际格式与编码", "产物用途及允许的写回目标",
+            "不能代替真实内容探测与消费", "容器、流编码",
+            "只换容器不证明编码可播放", "复制流、转码或明确不支持",
+            "来源或编辑产物、预览代理与导出副本",
+            "用途和格式均匹配", "选择导出格式不授权后续入口悄悄改写",
+            "同扩展名不同编码", "原导出文件仍保持所选格式",
+        )
+
+    def test_relocated_run_evidence_remains_reachable_before_production(self) -> None:
+        body = section(DURABLE, "## 3. 物理事实先于账本声明")
+        self.assertIn("先完整读取 `durable-operation-verification.md`", body)
+        for heading in (
+            "### 验证运行证据的保留生命周期",
+            "### 证据消费绑定明确运行身份",
+        ):
+            self.assertNotIn(heading, DURABLE.read_text(encoding="utf-8").splitlines())
+            self.assertTrue(section(VERIFY, heading).partition("\n")[2].strip())
+        self.require(
+            VERIFY, "### 验证运行证据的保留生命周期",
+            "运行开始前", "保留全部失败与中断运行",
+            "不得触碰仍在运行、状态未知、缺少工具所有权标记",
+            "不能把原测试终态改成失败",
+        )
+        self.require(
+            VERIFY, "### 证据消费绑定明确运行身份",
+            "当前调用显式传入的运行身份集合",
+            "不能用未匹配的旧运行补位", "完整输入运行身份集合",
         )
 
 

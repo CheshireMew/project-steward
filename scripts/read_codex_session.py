@@ -26,6 +26,10 @@ PUBLIC_ITEM_TYPES = {"UserMessage", "AgentMessage"}
 LEGACY_PUBLIC_TYPES = {"user_message": "user", "agent_message": "assistant"}
 REASONING_TYPES = {"Reasoning", "reasoning", "agent_reasoning", "agent_reasoning_raw_content"}
 CONTEXT_ROLES = {"developer", "system", "user"}
+MEMORY_CITATION_TAIL = re.compile(
+    r"<oai-mem-citation>\s*<citation_entries>[^<>]*</citation_entries>"
+    r"\s*<rollout_ids>[^<>]*</rollout_ids>\s*</oai-mem-citation>\s*\Z"
+)
 
 
 class SessionReadError(RuntimeError):
@@ -305,6 +309,22 @@ def content_text(content: object) -> str | None:
     return None
 
 
+def public_mirror_matches(mirror: dict[str, Any], event: dict[str, Any]) -> bool:
+    if mirror.get("role") != event["speaker"]:
+        return False
+    transport = content_text(mirror.get("content"))
+    visible = content_text(event["content"])
+    if transport == visible:
+        return True
+    if event["speaker"] != "assistant" or transport is None or visible is None:
+        return False
+    # The host may omit its complete citation trailer from the public event.
+    # Trust the public event's body; never infer user authority from this suffix.
+    body, marker, tail = transport.partition("<oai-mem-citation>")
+    return bool(marker and body.rstrip() == visible.rstrip()
+                and MEMORY_CITATION_TAIL.fullmatch(marker + tail))
+
+
 def public_candidate(line_number: int, record: dict[str, Any]) -> dict[str, Any] | None:
     if record.get("type") != "event_msg":
         return None
@@ -390,8 +410,7 @@ def collect_public_dialogue(path: Path) -> tuple[list[dict[str, Any]], set[int]]
                     mirror_record.get("type") == "response_item"
                     and isinstance(mirror, dict)
                     and mirror.get("type") == "message"
-                    and mirror.get("role") == candidate["speaker"]
-                    and content_text(mirror.get("content")) == content_text(candidate["content"])
+                    and public_mirror_matches(mirror, candidate)
                 ):
                     mirrors.append((mirror_line, mirror))
             if len(mirrors) > 1:
@@ -450,12 +469,38 @@ def collect_public_dialogue(path: Path) -> tuple[list[dict[str, Any]], set[int]]
             and payload.get("id") in identities
         ):
             event = identities[payload["id"]]
-            if (payload.get("role") != event["speaker"] or
-                    content_text(payload.get("content")) != content_text(event["content"])):
-                raise SessionReadError(
+            mirror_text = content_text(payload.get("content"))
+            public_text = content_text(event["content"])
+            if not public_mirror_matches(payload, event):
+                error = SessionReadError(
                     "session_projection_invalid",
                     f"Public message mirror disagrees at record {line_number}.",
                 )
+                # Diagnose representation differences without publishing message
+                # bodies, attachment contents, or host-injected instructions.
+                error.details = {
+                    "mirror_record_line": line_number,
+                    "public_record_line": event["record_line"],
+                    "public_format": event["source_format"],
+                    "mirror_role": payload.get("role"),
+                    "public_role": event["speaker"],
+                    "mirror_channel": payload.get("channel"),
+                    "mirror_text_length": len(mirror_text) if mirror_text is not None else None,
+                    "public_text_length": len(public_text) if public_text is not None else None,
+                    "line_endings_equal": (
+                        mirror_text.replace("\r\n", "\n") == public_text.replace("\r\n", "\n")
+                        if mirror_text is not None and public_text is not None else False
+                    ),
+                    "outer_whitespace_equal": (
+                        mirror_text.strip() == public_text.strip()
+                        if mirror_text is not None and public_text is not None else False
+                    ),
+                    "public_text_is_prefix": (
+                        mirror_text.startswith(public_text.rstrip())
+                        if mirror_text is not None and public_text is not None else False
+                    ),
+                }
+                raise error
             mirror_lines.add(line_number)
     return public, mirror_lines
 
@@ -685,6 +730,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         failure = {"code": error.code, "message": str(error)}
         if hasattr(error, "evidence_dir"):
             failure["evidence_dir"] = error.evidence_dir
+        if hasattr(error, "details"):
+            failure["details"] = error.details
         print(
             json.dumps(
                 {"error": failure},

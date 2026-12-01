@@ -208,6 +208,34 @@ class ProductionStorageGovernanceTests(unittest.TestCase):
         ):
             self.assertIn(phrase, reference)
 
+    def test_storage_estimates_actual_representation_and_overlapping_peaks(self) -> None:
+        method = (SKILL_ROOT / "references" / "production-storage-governance.md").read_text(encoding="utf-8")
+        contract = method.split("### 按实际落盘表示与同时峰值准入", 1)[1].split("## 3.", 1)[0]
+        for detail in (
+            "实际写出的表示、选中媒体流、码率与单位、时长、并发数及临时文件",
+            "按所在卷计算同时存在的分配峰值",
+            "流式压缩输出不能按全片未压缩帧总量预留磁盘",
+            "实际落盘的原始帧仍须计入", "复制、封装、替换或跨卷发布",
+            "不能机械相加互不重叠阶段", "运行时实际采用的参数与表示",
+        ):
+            with self.subTest(detail=detail):
+                self.assertIn(detail, contract)
+
+    def test_unknown_output_has_enforceable_incremental_limits_and_two_sided_cases(self) -> None:
+        method = (SKILL_ROOT / "references" / "production-storage-governance.md").read_text(encoding="utf-8")
+        preflight = method.split("## 2.", 1)[1].split("## 3.", 1)[0]
+        self.assertIn("预计峰值没有可执行上界", method.split("## 2.", 1)[0])
+        for detail in (
+            "单文件与整轮硬上限、预留块和最大写入突发量",
+            "在每次扩大前原子核对并发预留", "越界写入之前停止",
+            "不能只靠事后轮询", "分块也不能绕过整轮容量上限",
+            "合法的压缩或流式任务应在足够空间下通过",
+            "真正不足、并发争用或预留增长触顶", "实际分配峰值、拒绝原因及失败保留",
+            "不以消除误报为由关闭容量闸门",
+        ):
+            with self.subTest(detail=detail):
+                self.assertIn(detail, preflight)
+
     def test_explicit_template_writes_storage_decisions_into_project(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(TEMPLATES), "list", "--compact"],

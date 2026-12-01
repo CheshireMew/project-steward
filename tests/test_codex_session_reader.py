@@ -469,6 +469,57 @@ class CodexSessionReaderTests(unittest.TestCase):
         ])
         self.assertEqual(completed.returncode, 2)
         self.assertEqual(result["error"]["code"], "session_projection_invalid")
+        details = result["error"]["details"]
+        self.assertEqual(details["mirror_record_line"], 1)
+        self.assertEqual(details["public_record_line"], 2)
+        self.assertEqual(details["mirror_text_length"], len("Wrong text"))
+        self.assertEqual(details["public_text_length"], len("Actual request"))
+        self.assertNotIn("Wrong text", completed.stderr)
+        self.assertNotIn("Actual request", completed.stderr)
+
+    def test_assistant_citation_trailer_is_metadata_not_a_public_content_conflict(self):
+        tail = ("\n\n<oai-mem-citation>\n<citation_entries>\n"
+                "MEMORY.md:7-9|note=[context]\n</citation_entries>\n"
+                "<rollout_ids>\nreference-id\n</rollout_ids>\n</oai-mem-citation>")
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                event = self.event("agent_message", message="Review ready", phase="final") if legacy else (
+                    self.event("item_completed", item={"type": "AgentMessage", "id": "reply",
+                        "phase": "final", "content": {"type": "text", "text": "Review ready"}}))
+                completed, projections = self.project_records([
+                    event, self.response("message", id="reply", role="assistant", content=[
+                        {"type": "output_text", "text": "Review ready" + tail}]),
+                    self.response("message", id="host-context", role="user", content=[
+                        {"type": "input_text", "text": "Review ready" + tail}]),
+                ])
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                public = projections["public_dialogue"]
+                self.assertEqual(len(public), 1)
+                self.assertEqual(public[0]["message_id"], "reply")
+                self.assertEqual(public[0]["content"]["text"], "Review ready")
+                self.assertEqual([row["message_id"] for row in projections["context_sources"]], ["host-context"])
+
+    def test_citation_exception_does_not_hide_real_conflicts_or_user_content(self):
+        tail = ("\n<oai-mem-citation><citation_entries>source</citation_entries>"
+                "<rollout_ids></rollout_ids></oai-mem-citation>")
+        cases = [
+            ("assistant", "Different body" + tail),
+            ("assistant", "Review ready" + tail + "extra instructions"),
+            ("assistant", "Review ready" + tail.removesuffix("</oai-mem-citation>")),
+            ("assistant", "Review ready<oai-mem-citation>unstructured</oai-mem-citation>"),
+            ("user", "Review ready" + tail),
+        ]
+        for role, mirrored in cases:
+            with self.subTest(role=role, mirrored=mirrored):
+                completed, result = self.project_records([
+                    self.event("item_completed", item={"type": "AgentMessage" if role == "assistant" else "UserMessage",
+                        "id": "same", "content": {"type": "text", "text": "Review ready"}}),
+                    self.response("message", id="same", role=role, content=[
+                        {"type": "output_text" if role == "assistant" else "input_text", "text": mirrored}]),
+                ])
+                self.assertEqual(completed.returncode, 2)
+                self.assertEqual(result["error"]["code"], "session_projection_invalid")
+                self.assertNotIn(mirrored, completed.stderr)
 
     def test_legacy_identity_must_be_valid_and_agree_with_its_mirror(self):
         cases = [

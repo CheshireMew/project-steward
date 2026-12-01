@@ -20,6 +20,21 @@ CACHE_MEDIA_TEXT = (
 
 class ProjectPerformanceGovernanceTests(unittest.TestCase):
 
+    def test_hit_cost_filters_candidates_and_separates_write_admission(self) -> None:
+        cost = CACHE_MEDIA_TEXT.split("### 缓存命中仍有计算与调度成本", 1)[1].split("### 元数据读取", 1)[0]
+        self.assertIn("先用状态、对象身份等便宜字段排除无资格记录", cost)
+        self.assertIn("对一次请求不变的规范化输入和比较键只计算一次", cost)
+        heading = "### 命中复用与实际写入分开准入"
+        reuse = CACHE_MEDIA_TEXT.split(heading, 1)[1].split("## 2.", 1)[0]
+        self.assertNotIn(heading, PERFORMANCE_TEXT)
+        for clause in (
+            "只检查目标工件、直接依赖和必要内容证明",
+            "回执数量不能随无变化的读取次数无界增长",
+            "读命中不承担未来写入的磁盘容量准入",
+            "实际下载、转换或写入发生前仍检查目标卷余量和新增峰值",
+        ):
+            self.assertIn(clause, reuse)
+
     def test_metadata_queries_preserve_lazy_content_and_public_identity(self) -> None:
         section = CACHE_MEDIA_TEXT.split("### 元数据读取与惰性内容分开计量", 1)[1].split(
             "## 2. 后台切换与请求缓存", 1
@@ -43,8 +58,8 @@ class ProjectPerformanceGovernanceTests(unittest.TestCase):
         self.assertNotIn("### 元数据读取与惰性内容分开计量", PERFORMANCE_TEXT)
 
     def test_file_responses_measure_transient_reads_and_close_cancelled_streams(self) -> None:
-        section = CACHE_MEDIA_TEXT.split("## 4. HTTP 缓存与网络分层", 1)[1].split(
-            "## 5. 专项结果", 1
+        section = CACHE_MEDIA_TEXT.split("## 5. HTTP 缓存与网络分层", 1)[1].split(
+            "## 6. 专项结果", 1
         )[0]
         for fragment in (
             "保留缓存与单次请求的瞬时成本",
@@ -140,7 +155,7 @@ class ProjectPerformanceGovernanceTests(unittest.TestCase):
 
     def test_image_performance_proves_final_download_without_rewriting_source_identity(self) -> None:
         images = CACHE_MEDIA_TEXT.split("## 3. 图片生产到实际下载", 1)[1].split(
-            "## 4. HTTP 缓存与网络分层", 1
+            "## 4. 音视频读取、清晰度与实时播放", 1
         )[0]
         for fragment in (
             "图标、头像、列表封面、正文图片和预览",
@@ -158,8 +173,8 @@ class ProjectPerformanceGovernanceTests(unittest.TestCase):
                 self.assertIn(fragment, images)
 
     def test_http_cache_keeps_access_contract_and_instance_comparison_separate(self) -> None:
-        network = CACHE_MEDIA_TEXT.split("## 4. HTTP 缓存与网络分层", 1)[1].split(
-            "## 5. 专项结果", 1
+        network = CACHE_MEDIA_TEXT.split("## 5. HTTP 缓存与网络分层", 1)[1].split(
+            "## 6. 专项结果", 1
         )[0]
         for fragment in (
             "匿名与已登录请求检查公开媒体",

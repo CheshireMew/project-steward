@@ -14,20 +14,16 @@ PROGRESS_TEXT = (
 
 class TaskProgressTruthGovernanceTests(unittest.TestCase):
     def test_skill_routes_progress_from_all_formal_consumers(self) -> None:
-        prevention = SKILL_TEXT.split("## 改动前预防", 1)[1].split(
-            "## 根因治理", 1
-        )[0]
-        remediation = SKILL_TEXT.split("## 根因治理", 1)[1].split(
-            "## 项目研究与讲解", 1
-        )[0]
-        experience = SKILL_TEXT.split("## 产品体验与界面治理", 1)[1].split(
-            "## 仓库建立与发布", 1
-        )[0]
         route = "references/task-progress-governance.md"
-
-        self.assertIn(route, prevention)
-        self.assertIn(route, remediation)
-        self.assertIn(route, experience)
+        for heading in ("## 改动前预防", "## 根因治理", "## 人性化日志"):
+            with self.subTest(heading=heading):
+                entry = SKILL_TEXT.split(heading + "\n", 1)[1].split("\n## ", 1)[0]
+                self.assertIn(route, entry)
+        audit_entry = SKILL_TEXT.split("## 项目综合审计\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("references/project-audit.md", audit_entry)
+        audit = (SKILL_ROOT / "references" / "project-audit.md").read_text(encoding="utf-8")
+        functions = audit.split("## 4. 审计功能与缺陷\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("`task-progress-governance.md`", functions)
 
     def test_contract_separates_state_phase_and_measured_progress(self) -> None:
         for fragment in (
@@ -84,6 +80,20 @@ class TaskProgressTruthGovernanceTests(unittest.TestCase):
         ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, PROGRESS_TEXT)
+
+    def test_terminal_display_is_independent_of_execution_and_retry_eligibility(self) -> None:
+        lifecycle = PROGRESS_TEXT.split("## 4. 长任务生命周期", 1)[1].split("## 5.", 1)[0]
+        for clause in (
+            "当前执行占用、终态结果展示和重试资格分别由同一权威任务事实派生",
+            "仍保留该尝试的状态及适用的错误、结果",
+            "按产品合同被确认、替换或切换",
+            "保留终态任务身份不能永久禁用重试",
+            "合法重试使用可区分的新尝试，旧事件不得覆盖它",
+        ):
+            self.assertIn(clause, lifecycle)
+        acceptance = PROGRESS_TEXT.split("## 7. 真实验收", 1)[1].split("## 8.", 1)[0]
+        for clause in ("正式生产者失败后", "保留失败展示时发起合法重试", "新尝试通过同一执行入口完成"):
+            self.assertIn(clause, acceptance)
 
     def test_multistage_and_aggregate_progress_do_not_invent_math(self) -> None:
         for fragment in (

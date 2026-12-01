@@ -61,6 +61,58 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
             "未激活无关会话或资源",
             f"`{STATE_NAME}` 唯一维护")
 
+    def test_shared_predicates_preserve_checks_across_mutable_intervals(self) -> None:
+        comparison = section(ARCHITECTURE, "## 4. 识别真正的重复").split("### 转换合并", 1)[0]
+        self.assert_details(comparison,
+            "输入职责、业务责任、输出合同、消费者和停止位置相同才合并",
+            "跨等待、锁释放或外部调用的相同校验",
+            "时点、可变事实与所保护动作",
+            "共享判断不等于合并必要检查点")
+        verification = section(VERIFICATION, "## 7. 真实验证")
+        checkpoint = verification.split("适用时验证校验时点：", 1)[1].split("\n\n", 1)[0]
+        self.assert_details(checkpoint,
+            "受控等待或外部调用改变权限、版本或归属",
+            "随后检查仍能阻止失效动作",
+            "事实未变时仍可执行",
+            "没有可变间隔且责任相同的纯判断可合并",
+            "已发生外部副作用",
+            "不能因复核失败重复执行")
+
+    def test_action_projection_shares_domain_decisions_without_granting_execution(self) -> None:
+        binding = ARCHITECTURE.split("### 多入口操作共享一份绑定与请求收口", 1)[1].split("\n### ", 1)[0]
+        self.assert_details(binding,
+            "领域生成的只读操作投影及同语义名称",
+            "投影是读取快照",
+            "执行须复核当前权限、版本与归属",
+            "类型或场景允许的合法空值保留明确例外")
+        verification = section(VERIFICATION, "## 7. 真实验证")
+        projection = verification.split("核对操作投影时，", 1)[1].split("\n\n", 1)[0]
+        self.assert_details(projection,
+            "列表、详情和实际存在的其它入口",
+            "同一领域决定及同义动作名称",
+            "展示后改变资格",
+            "旧投影不得让提交绕过当前校验",
+            "条件未变的合法动作仍可成功",
+            "纯排版文案不要求归入领域动作名称")
+
+    def test_optional_projection_does_not_skip_required_cross_aggregate_effects(self) -> None:
+        repository = ARCHITECTURE.split("### Repository 边界按聚合所有权验收", 1)[1].split("\n### ", 1)[0]
+        self.assert_details(repository,
+            "外层协调跨聚合后续处理",
+            "各所有者只改自身状态",
+            "列明必需处理与可选投影",
+            "后者关闭、缺记录或提前返回不得跳过必需处理",
+            "真实失败遵循既定原子性与失败作用域")
+        verification = section(VERIFICATION, "## 7. 真实验证")
+        aftermath = verification.split("跨聚合后续处理按", 1)[1].split("\n\n", 1)[0]
+        self.assert_details(aftermath,
+            "顺序、原子边界及失败去向",
+            "投影关闭、可选记录缺失、正常存在和真实写入失败",
+            "前三者不能跳过其它必需效果",
+            "按原合同回滚、中止或隔离",
+            "不能一概捕获继续",
+            "各聚合仍通过自身公开写入入口更新")
+
     def test_registration_rejection_is_atomic_within_its_namespace(self) -> None:
         registration = ARCHITECTURE.split("### 多入口操作共享一份绑定与请求收口", 1)[1].split("### 让异步工作流", 1)[0]
         self.assert_details(registration,
@@ -104,11 +156,85 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
             "不限变量名或整函数",
             "应用政策留在适配器",
             "拒绝时原表不变",
+            "共享判断不等于合并必要检查点",
+            "领域生成的只读操作投影及同语义名称",
+            "外层协调跨聚合后续处理",
         ):
             with self.subTest(anchor=anchor):
                 self.assertEqual([name for name, text in methods.items() if anchor in text], [ARCHITECTURE_NAME])
         heading = "### 异步请求的全部副作用共享当前身份"
         self.assertEqual([name for name, text in methods.items() if heading in text.splitlines()], [STATE_NAME])
+
+    def test_readonly_projection_checks_reach_existing_stability_and_cost_owners(self) -> None:
+        heading = "### 只读投影不转移写入权"
+        responsibility = section(ARCHITECTURE, "## 2. 建立职责与依赖图")
+        self.assert_details(responsibility,
+            "存在只读视图或需关闭的共享、临时资源时",
+            f"`{VERIFICATION_NAME}`", heading.removeprefix("### "))
+        verification = section(VERIFICATION, heading).split("\n### ", 1)[0]
+        self.assert_details(verification,
+            "实时视图或固定快照",
+            "查找、迭代、getter 和序列化",
+            "外层映射禁止增删不等于内部对象只读",
+            "原始输入、返回对象和各类嵌套集合",
+            "不能绕过唯一写入入口改变权威状态",
+            "读取没有补写来源状态",
+            "合法读缓存与既定访问统计单列",
+            "固定快照及其既有版本保持原值",
+            "实时视图可以随正式提交更新，不强制改成固定快照",
+            "涉及惰性内容或重复复制大对象时")
+        for owner, anchor in (
+            ("structured-data-boundary.md", "身份确定后的结构化对象不能继续漂移"),
+            ("cache-media-and-network-performance.md", "元数据读取与惰性内容分开计量"),
+        ):
+            with self.subTest(owner=owner):
+                self.assertEqual(verification.count(f"`{owner}`"), 1)
+                self.assertIn(anchor, (REFERENCES / owner).read_text(encoding="utf-8"))
+        owners = [path.name for path in REFERENCES.glob("*.md")
+                  if heading in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, [VERIFICATION_NAME])
+
+    def test_resource_review_preserves_ownership_scope_and_drain_order(self) -> None:
+        heading = "### 资源复用保留唯一生命周期所有者"
+        responsibility = section(ARCHITECTURE, "## 2. 建立职责与依赖图")
+        self.assert_details(responsibility, "| 资源所有权 |",
+            "由谁创建、复用、借用、排空和关闭", heading.removeprefix("### "))
+        verification = section(VERIFICATION, heading).split("\n### ", 1)[0]
+        self.assert_details(verification,
+            "创建入口、实际实例、拥有者、借用者",
+            "合同要求复用时再登记复用键、共享作用域",
+            "从正式组合根和业务入口核对身份与创建次数",
+            "每次新建的工厂各有缓存不能证明资源已经复用",
+            "临时实例按自己的作用域创建和退出，不强制全局池化",
+            "成功、失败、取消及构造或包装半途失败",
+            "借用者不关闭共享实例",
+            "在途工作排空前资源仍有效，排空后由唯一拥有者关闭",
+            "重复关闭按既有幂等或拒绝合同验收",
+            "没有这类资源时不新增池、租约或持久任务",
+            "`root-cause-remediation.md`", "平台与生命周期")
+        self.assertIn("## 6. 平台与生命周期",
+            (REFERENCES / "root-cause-remediation.md").read_text(encoding="utf-8"))
+        owners = [path.name for path in REFERENCES.glob("*.md")
+                  if heading in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, [VERIFICATION_NAME])
+
+    def test_fault_evidence_requires_target_hits_and_runner_completion(self) -> None:
+        heading = "### 测试依赖和失败作用域随成员迁移"
+        verification = section(VERIFICATION, heading)
+        capabilities = ARCHITECTURE.split("### 可选能力按独立支持面拆分公共合同", 1)[1].split("\n### ", 1)[0]
+        self.assert_details(capabilities, f"`{VERIFICATION_NAME}`", heading.removeprefix("### "))
+        self.assertNotIn("故障注入替身必须先按最终合同", ARCHITECTURE)
+        self.assert_details(verification,
+            "临时命名、发布步骤或清理路径变化后",
+            "目标操作、阶段和命中次数或等价调用证据",
+            "断言预期故障确实触发",
+            "零命中、命中其它阶段或被提前异常截断",
+            "不能只依赖私有临时文件后缀",
+            "普通成功用例不要求故障注入计数",
+            "正式 runner 的退出码、未处理异常和 teardown 后的迟到回调",
+            "断言全部通过但退出非零或存在未处理异步错误时，该次验证仍失败",
+            "`root-cause-remediation.md`", "平台与生命周期",
+            "不能忽略错误或修改无关产品行为")
 
 
 if __name__ == "__main__":

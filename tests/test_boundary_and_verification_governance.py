@@ -44,9 +44,9 @@ class BoundaryAndVerificationGovernanceTests(unittest.TestCase):
                 self.assertIn(fragment, storage)
 
     def test_audit_routes_lifecycles_and_shared_snapshot_stability_early(self) -> None:
-        lifecycle = PROJECT_AUDIT_TEXT.split("## 6. 审计数据与生命周期", 1)[1].split(
-            "## 7. 审计用户界面与完整体验", 1
-        )[0]
+        lifecycle = (
+            SKILL_ROOT / "references/project-audit-data-and-lifecycle.md"
+        ).read_text(encoding="utf-8")
         self.assertEqual(1, lifecycle.count("`durable-operation-governance.md`"))
         for fragment in (
             "存在持久任务、后台执行、独立子进程或可并发释放的共享资源时读取",
