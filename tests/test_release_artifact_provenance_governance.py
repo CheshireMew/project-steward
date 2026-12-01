@@ -17,6 +17,50 @@ DESKTOP_TEXT = (
 
 
 class ReleaseArtifactProvenanceGovernanceTests(unittest.TestCase):
+    def test_website_checks_bind_effective_chain_and_stage_purpose(self) -> None:
+        website = AUDIT_TEXT.split("### 网站部署核对完整访问链与检查目的", 1)[1].split(
+            "### 制品复用核对物理共享与迁移后的依赖", 1
+        )[0]
+        ordered = (
+            "真实域名与协议", "CDN 或反向代理", "静态服务与应用", "页面、资源和跳转",
+            "应用程序、部署管理器、有效代理配置、静态资源和数据版本",
+            "旧站基准、候选预检与切换后入口", "相同的有效访问规则",
+        )
+        positions = [website.index(item) for item in ordered]
+        self.assertEqual(positions, sorted(positions))
+        for item in (
+            "项目唯一 URL 合同", "保留路径段、查询参数及重定向语义",
+            "等价表示不会误报", "真实的资源缺失、状态或跳转变化仍会失败",
+            "归档、分页、作者页、订阅源、跳转、媒体或缺失响应",
+            "检查目的、输入身份、范围、耗时、是否阻断访问或写入",
+            "全量对比、代表性激活检查或无需重跑项",
+            "维护内保留必须观察当前实例与真实访问链的步骤",
+            "不能把后者宣称为全站输出已重新验证", "derived-artifact-governance.md",
+            "同版本空操作、预检复用和完整新预检分别计时",
+            "维护窗口与总耗时分开", "project-performance-governance.md",
+            "本清单不增加运行、联网或部署权限", "没有网站交付的项目不进入本项",
+        ):
+            with self.subTest(item=item):
+                self.assertIn(item, website)
+
+    def test_shared_artifacts_keep_immutable_proof_and_real_dependency_targets(self) -> None:
+        shared = AUDIT_TEXT.split("### 制品复用核对物理共享与迁移后的依赖", 1)[1].split(
+            "### 负向验收先证明操作能够被触发", 1
+        )[0]
+        for item in (
+            "物理对象、链接目标、允许修改者及不可变约束", "不同路径不证明内容独立",
+            "硬链接的原地写入会影响其它入口", "当前文件系统确实保证该语义",
+            "hard-to-reproduce-diagnostics.md", "不另建一套缓存身份",
+            "先形成独立对象或按既有发布边界原子替换", "再核对原候选与基线身份",
+            "最终运行根及正式加载器", "正式依赖闭包和允许根",
+            "链接存在、目标字节暂时相同或主入口哈希正确",
+            "合法的共享依赖不因位于程序目录之外被拒绝",
+            "独立副本且没有共享或迁移关系时，不增加链接专项",
+            "不复制整个环境来补证据",
+        ):
+            with self.subTest(item=item):
+                self.assertIn(item, shared)
+
     def test_release_audit_consumes_installable_identity_contract(self) -> None:
         section = AUDIT_TEXT.split("实际制品组件溯源账本", 1)[1].split(
             "### GitHub 仓库必须审计实际上传边界", 1

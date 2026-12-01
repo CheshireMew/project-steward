@@ -92,6 +92,28 @@ def write_storage_fixture(project: Path) -> dict:
 
 
 class ProductionStorageGovernanceTests(unittest.TestCase):
+    def test_agent_file_permission_does_not_redefine_product_cleanup(self) -> None:
+        method = (SKILL_ROOT / "references" / "production-storage-governance.md").read_text(
+            encoding="utf-8"
+        )
+        scope = method.split("### Agent 文件操作授权与产品生命周期分开", 1)[1].split(
+            "### 容量口径必须绑定对象身份", 1
+        )[0]
+        for item in (
+            "repository-directory-governance.md", "产品合同决定",
+            "分别记录两者的来源与作用范围", "只限制它实际执行的文件操作",
+            "不能据此给产品新增确认页、归档功能或存储阻塞",
+            "不能用归档替代用户要求的删除",
+            "不证明产品的正式删除命令或既有自动清理策略缺少授权",
+            "产品合同明确要求每次确认删除时", "产品已有用户明确启用的保留策略",
+        ):
+            with self.subTest(item=item):
+                self.assertIn(item, scope)
+        self.assertNotIn("用户或项目要求删除逐次授权时", method)
+        contract = method.split("## 1.", 1)[1].split("## 2.", 1)[0]
+        self.assertIn("本轮 Agent 文件操作权限另列", contract)
+        self.assertIn("产品清理策略要求的权限不成立", contract)
+
     def test_template_plan_adopt_verify_and_upgrade_keep_runtime_pending(self) -> None:
         with tempfile.TemporaryDirectory(prefix="project-steward-storage-lifecycle-") as temporary:
             project = Path(temporary)

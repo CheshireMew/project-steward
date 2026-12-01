@@ -57,6 +57,8 @@ class ProjectAuditChecklistTests(unittest.TestCase):
     def test_checklist_topics_have_one_owner_under_their_audit_dimension(self) -> None:
         topics = (
             (LIFECYCLE, "## 6. 审计数据与生命周期", "### 重复操作与请求重放"),
+            (RELEASE, "## 10. 审计构建、测试和发布", "### 网站部署核对完整访问链与检查目的"),
+            (RELEASE, "## 10. 审计构建、测试和发布", "### 制品复用核对物理共享与迁移后的依赖"),
             (
                 RELEASE,
                 "### 公开验证器必须实际进入保证链",
