@@ -258,6 +258,52 @@ class ProductionStorageGovernanceTests(unittest.TestCase):
             with self.subTest(detail=detail):
                 self.assertIn(detail, preflight)
 
+    def test_small_write_admission_cost_routes_to_one_storage_owner(self) -> None:
+        references = SKILL_ROOT / "references"
+        owner = references / "production-storage-governance.md"
+        heading = "### 容量准入的成本与精确重扫"
+        method = owner.read_text(encoding="utf-8")
+        owners = [path for path in references.glob("*.md")
+                  if heading in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, [owner])
+        admission = method.split("## 2.", 1)[1].split("## 3.", 1)[0]
+        self.assertEqual(admission.count(heading), 1)
+        cost = admission.split(heading, 1)[1]
+        media = (references / "cache-media-and-network-performance.md").read_text(encoding="utf-8")
+        route = media.split("### 命中复用与实际写入分开准入", 1)[1].split("## 2.", 1)[0]
+        self.assertIn("即使目标工件很小，也读取 `production-storage-governance.md`", route)
+        self.assertIn("准入算法、保守上界和精确计量由该方法唯一拥有", route)
+        for clause in (
+            "准入到结算的总成本",
+            "不等于每次小额写入都递归遍历全部登记根",
+            "没有相关准入成本时，不为优化新增账本或后台扫描设施",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, cost)
+
+    def test_admission_reuse_keeps_conservative_and_exact_capacity_cases(self) -> None:
+        method = (SKILL_ROOT / "references" / "production-storage-governance.md").read_text(
+            encoding="utf-8"
+        )
+        cost = method.split("### 容量准入的成本与精确重扫", 1)[1].split("## 3.", 1)[0]
+        for clause in (
+            "全部相关生产者受同一计量协议约束",
+            "已实现写入与在途预留在原子边界内计入或结算",
+            "实际写入前仍核对目标卷剩余空间和新增峰值",
+            "只会高估、不会低估",
+            "硬链接存在本身不要求每次全局精确重扫",
+            "根集合变化、身份失效、记录缺失或损坏",
+            "中断后未结算的预留",
+            "先按稳定文件身份精确去重，再作容量判定",
+            "无法取得可靠计量时仍拒绝，真正不足时仍在越界前停止",
+            "只增加无关项目数与共享对象分布",
+            "共享重复计数误拒绝、真实超限、并发预留与中断未结算",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, cost)
+        self.assertLess(cost.index("只会高估、不会低估"), cost.index("再作容量判定"))
+        self.assertIn("不能为了提速关闭容量保护", cost)
+
     def test_explicit_template_writes_storage_decisions_into_project(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(TEMPLATES), "list", "--compact"],
