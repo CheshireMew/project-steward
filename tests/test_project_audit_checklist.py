@@ -148,6 +148,11 @@ class ProjectAuditChecklistTests(unittest.TestCase):
             ),
             (
                 RELEASE,
+                "### 网站部署核对完整访问链与检查目的",
+                "derived-artifact-governance.md",
+            ),
+            (
+                RELEASE,
                 "## 11. 审计 README、许可证和日志",
                 "log-audit-standard.md",
             ),
@@ -159,7 +164,8 @@ class ProjectAuditChecklistTests(unittest.TestCase):
         )
         for owner, parent, target in routes:
             with self.subTest(parent=parent, target=target):
-                references = method_references(section(owner, parent))
+                direct_route = section(owner, parent).split("\n### ", 1)[0]
+                references = method_references(direct_route)
                 self.assertIn(target, references)
                 self.assertEqual(references.count(target), 1)
                 resolved = (owner.parent / target).resolve()

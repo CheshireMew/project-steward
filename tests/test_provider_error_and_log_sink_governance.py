@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
+from test_project_audit_checklist import method_references, section
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 
@@ -100,6 +101,26 @@ class ProviderErrorAndLogSinkGovernanceTests(unittest.TestCase):
         ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, COMPATIBILITY_TEXT)
+
+    def test_stream_diagnostics_have_measured_boundaries_and_bounded_retention(self) -> None:
+        owner = SKILL_ROOT / "references/log-audit-standard.md"
+        heading = "### 持续推送的测量边界与日志成本"
+        contract = section(owner, heading)
+        self.assertIn(heading, section(owner, "## 2. 通用字段").splitlines())
+        owners = [path for path in owner.parent.glob("*.md")
+                  if heading in path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, [owner])
+        self.assertEqual(method_references(contract), ["hard-to-reproduce-diagnostics.md"])
+        for detail in (
+            "存续时间不能证明每次业务推送的延迟",
+            "采样或聚合窗口、计数范围、异常保留", "容量上限、轮转和保留责任",
+            "错误、状态变化、重试耗尽与恢复仍保留准确事件",
+            "未测量不写成健康零值", "不为耗时诊断默认留存完整业务正文",
+            "正常启动和真实订阅", "静默窗口", "日志写入对等待与磁盘增长的影响",
+            "没有持续推送或相应诊断承诺时不增加遥测设施",
+        ):
+            with self.subTest(detail=detail):
+                self.assertIn(detail, contract)
 
     def test_every_promised_log_sink_uses_the_real_runtime_chain(self) -> None:
         for fragment in (

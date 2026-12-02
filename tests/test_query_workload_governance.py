@@ -139,5 +139,18 @@ class QueryWorkloadGovernanceTests(unittest.TestCase):
                 self.assertIn(outcome, rules)
 
 
+    def test_extra_cache_has_incremental_value_and_complete_exit_contract(self) -> None:
+        rules = self.assert_owned('### 额外缓存先证明增量价值')
+        self.assertLess(rules.index('单进程加速'), rules.index('同输入、同并发'))
+        self.assertLess(rules.index('收益尚未验证'), rules.index('获准移除时'))
+        for boundary in ('多进程或多实例共享', '已有内存缓存', '安装和启动及故障处理成本',
+                         '权威状态、锁、队列或跨实例协调', '配置、依赖锁、健康状态与启动消费者',
+                         '容量上限、过期和返回对象隔离', '`external-tool-compatibility.md`'):
+            with self.subTest(boundary=boundary):
+                self.assertIn(boundary, rules)
+        route = section(PERFORMANCE, '### 数据、缓存、媒体和网络')
+        self.assertIn('`cache-media-and-network-performance.md`', route)
+
+
 if __name__ == "__main__":
     unittest.main()

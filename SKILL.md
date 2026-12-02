@@ -72,13 +72,13 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 读取 `references/change-prevention.md`、`references/change-prevention-state-and-capability.md`、`references/change-prevention-delivery-boundaries.md` 和 `references/change-prevention-verification.md`，负责目标、真源、影响图、接口、旧路退出与验收；按问题叠加：
 
 - 持久操作、队列或调度器的有界批次与积压排空、恢复、重启、成组产物，或常驻有状态服务中可发现会话与共享资源的并发准入、释放和关闭：`references/durable-operation-governance.md`
-- 数据库写入资格、业务原子性、批次失败隔离、锁外准备或配置冲突：`references/database-transaction-governance.md`
-- 数据目录、复合身份、时序或回放、业务就绪、时间窗口及计算副作用：`references/data-consumption-contracts.md`
+- 数据库写入资格、业务原子性、批次失败隔离、锁外准备、配置冲突、正式存储归属与迁入、删除范围或存储载荷：`references/database-transaction-governance.md`
+- 资源目录与自动解析、数据目录、复合身份、时序或回放、业务就绪、时间窗口、估算来源、指标基准及计算副作用：`references/data-consumption-contracts.md`
 - 任务状态、进度或自动续跑：`references/task-progress-governance.md`
 - 高成本结果需要分阶段展示、确认、连续自动执行或按上游变化失效：`references/staged-result-governance.md`
 - 同一结果由多份规格、计划、任务或研究产物表达，或涉及派生产物、语义缓存、工作单元、候选资格、配额、补位、资源池及重复 Agent 编排：`references/derived-artifact-governance.md`
 - 性能计划或提速：`references/project-performance-governance.md`，包括后台切换、缓存与图片加载。
-- 保留编辑器、表示或规模策略切换、动态查询位置、异步查询与保存反馈：`references/active-state-projection-governance.md`
+- 保留编辑器、表示或规模策略切换、动态查询位置、异步查询、自动保存快照与回执或保存反馈：`references/active-state-projection-governance.md`
 - 项目级 CI 的验证计划、执行环境缓存、测试资源分层、耗时分片、早失败和精准重跑：`references/ci-execution-governance.md`
 - 大型媒体、缓存、测试证据、下载、模型或中间产物会持续写盘，或用户要求把预防能力写进生产项目：`references/production-storage-governance.md`
 - 运行中配置会重建共享服务、provider、存储根或组合图：`references/runtime-generation-governance.md`
@@ -98,8 +98,8 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 综合审计全量修复以原交接账本为结项合同。写入前读 `references/project-audit.md`、`references/project-audit-release-and-evidence.md`、`references/change-prevention.md`，核对稳定编号、完成条件与证据面；缺失、过期按原范围重建，未知开放，账本合格才写。桌面、移动或归档叠加 `references/desktop-app-governance.md`、`references/repository-directory-governance.md`。末改后重建审计账本，新证据使旧状态失效，摘要只取逐项终态；无关审计不扩张单点范围。
 
 - 架构正确性或前后端边界审查：读取 `references/project-audit.md` 的“审计架构链”，按实际表面加载专项；限定架构范围，不扩成综合审计。只要求讲解架构仍走项目研究与讲解。
-- 数据目录、复合身份、时序或回放、业务就绪、时间窗口及计算副作用：`references/data-consumption-contracts.md`
-- 数据库写入资格、业务原子性、批次失败隔离、锁外准备或配置冲突：`references/database-transaction-governance.md`
+- 资源目录与自动解析、数据目录、复合身份、时序或回放、业务就绪、时间窗口、估算来源、指标基准及计算副作用：`references/data-consumption-contracts.md`
+- 数据库写入资格、业务原子性、批次失败隔离、锁外准备、配置冲突、正式存储归属与迁入、删除范围或存储载荷：`references/database-transaction-governance.md`
 - 持久操作、队列或调度器的有界批次与积压排空、恢复，或常驻有状态服务的会话准入与释放竞争：`references/durable-operation-governance.md`
 - 任务进度或持续状态：`references/task-progress-governance.md`
 - 返工来自阶段确认缺失、确认对象漂移或变化被错误扩散：`references/staged-result-governance.md`
@@ -113,7 +113,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 - 可视层级、变换、动效所有权或输入能力，以及运行画面与浏览器验收：界面专项交给 `$ui-craft`；项目跨层根因仍在本路径处理。
 - 大型媒体、缓存、测试证据、下载、模型或中间产物造成容量增长、跨根散落或无主残留：`references/production-storage-governance.md`
 - 事件、版本、历史或缓存把计划影响范围误当成实际变更事实：`references/change-prevention.md` 的“计划范围与实际变更事实分离”合同
-- 局部状态、心跳或遥测更新、编辑表示切换、查询位置或保存反馈失真：`references/active-state-projection-governance.md` 的活动投影更新与状态交接合同
+- 局部状态、心跳或遥测更新、编辑表示切换、查询位置、自动保存快照与回执或保存反馈失真：`references/active-state-projection-governance.md` 的活动投影更新与状态交接合同
 - 源码、README、脚本、测试或配置硬编码本机与部署事实：`references/change-prevention.md` 的项目运行配置边界；用户机器事实同时读取 `references/user-environment-governance.md`
 - 内聚、耦合、语义重复或上帝模块：依次读 `references/architecture-cohesion-governance.md` 和 `references/architecture-cohesion-verification.md`；公共接口、组合根或控制器拆分前完成成员与协作者迁移账本及全部消费者清单；异步初始化、重置或调度变化先落实 `references/change-prevention-delivery-boundaries.md` 的时间过程合同；门槛未满足不得写入。
 - 持续同步上游且可能修改上游所有路径：写入前读 `references/source-fork-and-ecosystem-adoption.md`

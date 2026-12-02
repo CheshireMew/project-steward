@@ -243,12 +243,12 @@
 | 存在的表面 | 必须回答的问题 | 唯一方法所有者 |
 | --- | --- | --- |
 | 数据库写入、批量输入或锁外计算 | 写入时资格是否仍成立，异常后回滚到哪里，准备结果及冲突来源是否仍新鲜 | `database-transaction-governance.md` |
-| 数据目录、时序、回放或业务计算 | 身份、时间、消费资格、必要依赖和可选副作用是否保持原义 | `data-consumption-contracts.md` |
+| 数据目录、时序、回放或业务计算 | 身份、时间、消费资格、必要依赖和可选副作用是否保持原义；最终值、新鲜度、覆盖与有效区间是否有证据，后台业务是否依赖界面回写 | `data-consumption-contracts.md` |
 | 独立 CLI 调用应用服务 | 资源由谁启动、何时就绪、失败和退出怎样释放 | `agent-facing-cli-governance.md` |
 | 集合查询、截断或分页 | 筛选范围和运算顺序是否保留完整目标集合 | `cache-media-and-network-performance.md` |
 | 持久任务、队列、外部游标、备份或重试 | 领取与交接、实际冲突顺序、游标比较域、回执关联、重试资格及同意图发布恢复是否闭合 | `durable-operation-governance.md` |
-| 前后端共享 HTTP 或其它公开操作、文件交付 | 实际注册操作、响应合同、生成类型和真实返回是否一一对应 | `change-prevention-delivery-boundaries.md` |
-| 异步查询或保存反馈、命令或延迟草稿 | 实际生效状态是否可见、全局刷新是否到达当前查询，成功、错误、等待和鉴权副作用是否只影响当前身份 | `active-state-projection-governance.md` |
+| 前后端共享 HTTP 或其它公开操作、文件交付，或跨模块计算结果 | 实际注册操作、响应合同、生成类型和真实返回是否一一对应，内部结果的真实结构是否被正式消费者正确读取 | `change-prevention-delivery-boundaries.md` |
+| 异步查询或保存反馈、命令或延迟草稿 | 实际生效状态是否可见、全局刷新是否到达当前查询，成功、错误、等待和鉴权副作用是否只影响当前身份；持久草稿是否保留原始基线及当前写回资格 | `active-state-projection-governance.md` |
 | 消息或持续事件连接 | 发送失败是否关闭真实传输并恢复订阅 | `runtime-message-transport-governance.md` |
 | 桌面恢复与退出 | 恢复是否自主推进，关闭失败是否阻断独立释放 | `desktop-window-lifecycle-and-verification.md` |
 | 事件循环、共享写锁或随输入增长的工作 | 阻塞区间、实际工作量、代表性规模及修复后的新增成本是否有证据 | `project-performance-governance.md` |

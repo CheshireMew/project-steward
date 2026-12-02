@@ -30,10 +30,12 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
         for heading in (
             "### 代表性规模、消费者扩散与编辑状态",
             "### 状态提交必须到达当前活动投影",
+            "### 缓存快照保留内容来源版本",
             "### 编辑表示切换与策略边界",
             "### 查询结果与派生位置",
             "### 异步请求的全部副作用共享当前身份",
             "### 多来源保存状态",
+            "### 自动保存先取得当前编辑事实",
             "### 共享限制与等待状态",
             "### 当前未解决状态与尝试历史",
             "### 可见集合与运行依赖分开",
@@ -48,6 +50,21 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
         query = CACHE.split("## 2. 后台切换与请求缓存", 1)[1].split("## 3.", 1)[0]
         self.assertIn(STATE_NAME, query)
         self.assert_details(DELIVERY, "没有这些表面或状态时不增加专项", "本方法继续负责公共边界和时间过程")
+
+    def test_cached_snapshots_keep_content_provenance_before_request_identity(self) -> None:
+        contract = section(STATE, "### 缓存快照保留内容来源版本")
+        network = (ROOT / "references/cache-media-and-network-performance.md").read_text(
+            encoding="utf-8")
+        self.assertEqual(section(network, "## 2. 后台切换与请求缓存").count(STATE_NAME), 1)
+        self.assert_details(contract,
+            "内容生成时的来源版本或增量边界", "不能把读取时的当前代次借给旧缓存",
+            "由既有活动聚合所有者协调", "较新的可变尾部与增量继续保留",
+            "缺少可验证的来源版本", "data-consumption-contracts.md",
+            "先经正式快照生产者留下可命中的旧结果",
+            "再让实时生产者更新当前消费者", "随后才发起同一查询并实际命中缓存",
+            "没有新增传输和请求期间的新事件", "合法历史仍可复用",
+            "只暂停一个未命中网络请求不足以证明该分支",
+            "普通不可变静态缓存不增加实时合并机制")
 
     def test_current_alerts_resolve_only_matching_attempts_and_keep_history(self) -> None:
         contract = section(STATE, "### 当前未解决状态与尝试历史")
@@ -86,6 +103,24 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
             "读取失败保持未知", "迟到的校正不得接管", "初次读取失败",
             "带旧结果的刷新失败", "从产品的重试入口取得新结果",
             "没有分页、游标或选择时只检查实际存在的查询状态")
+
+    def test_autosave_captures_edits_before_delayed_notifications_and_old_receipts(self) -> None:
+        contract = section(STATE, "### 自动保存先取得当前编辑事实")
+        self.assert_details(contract,
+            "通知只负责传播，不能充当当前内容真源",
+            "对象身份、编辑会话代次与内容修订",
+            "正式导出或已同步的状态所有者", "不增加固定等待",
+            "一次保存只确认它实际捕获的修订", "关闭、移除、清空",
+            "不能把整份旧布局或文档重新恢复进活动实例",
+            "暂停正式变更通知", "编辑已经生效而通知尚未发出",
+            "暂停正式写入", "释放旧回执及迟到通知",
+            "最终持久状态、活动画面和重开结果", "应有撤销能力保留",
+            "没有延迟镜像或异步回执的简单状态不增加协调层")
+        for heading in ("## 改动前预防", "## 根因治理"):
+            route = MAIN.split(heading, 1)[1].split("\n## ", 1)[0]
+            row = next(line for line in route.splitlines()
+                       if line.startswith("- ") and STATE_NAME in line)
+            self.assertIn("自动保存快照与回执", row)
 
     def test_composite_save_feedback_keeps_operation_scope_and_required_receipts(self) -> None:
         contract = section(STATE, "### 多来源保存状态")

@@ -103,6 +103,14 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
             "### 派生文件按真实格式与用途交付": DELIVERY,
             "### 验证运行证据的保留生命周期": VERIFY,
             "### 证据消费绑定明确运行身份": VERIFY,
+            "### 运行时资源发现与自动解析": DATA,
+            "### 正式存储归属与单向迁入": DATABASE,
+            "### 持久草稿保留原始基线": ACTIVE,
+            "### 缓存记录的最终性与新鲜度分别证明": DATA,
+            "### 可修订历史保持同一计算口径": DATA,
+            "### 后台业务不依赖界面回写": DATA,
+            "### 覆盖缺口与有效观察区间": DATA,
+            "### 内部计算结果也有明确消费合同": DELIVERY,
         }
         sources = {
             path: path.read_text(encoding="utf-8").splitlines()
@@ -192,6 +200,116 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
         self.assertIn("没有期间承诺的纯样本统计保持原义", body)
         self.assertIn("不能为了一个业务入口把所有展示接口改成等待全部来源", body)
         self.assertIn("周期计算先明确业务日历", body)
+
+    def test_revisable_history_preserves_basis_and_immutable_evidence(self) -> None:
+        heading = "### 可修订历史保持同一计算口径"
+        self.assertIn(heading, section(DATA, "## 2. 时间在进入权威边界前保留语义").splitlines())
+        body = self.require(DATA, heading,
+            "来源身份、修订版本、计算口径与受影响范围",
+            "新修订可以合法更正较早记录", "可验证重叠区识别修订",
+            "重叠区相同不能独立证明区间外未变",
+            "不能只拼接固定长度尾段后宣称完整",
+            "不可变的历史快照继续保留原始内容与身份",
+            "同一生产者发布会改变已有区间的新修订",
+            "增量更新、真实存储及计算消费者", "原不可变快照保持",
+            "没有修订时仍能正常增量读取", "不会发布混合结果",
+            "来源保证历史不可变且没有重算分支时不增加修订设施")
+        self.assertEqual(method_references(body), ["derived-artifact-governance.md"])
+
+    def test_runtime_surfaces_reach_their_specific_recovery_and_data_contracts(self) -> None:
+        matrix = section(AUDIT, "### 运行时边界按实际表面加载")
+        cases = (
+            ("| 异步查询或保存反馈", "持久草稿", ACTIVE,
+             "# 活动状态与派生反馈", "### 持久草稿保留原始基线"),
+            ("| 数据目录、时序", "最终值、新鲜度", DATA,
+             "## 3. 历史恢复与实时动作使用不同消费资格", "### 缓存记录的最终性与新鲜度分别证明"),
+            ("| 数据目录、时序", "后台业务", DATA,
+             "## 4. 展示快照不能替代业务就绪", "### 后台业务不依赖界面回写"),
+            ("| 数据目录、时序", "覆盖与有效区间", DATA,
+             "## 5. 时间窗口不能用记录数量代替", "### 覆盖缺口与有效观察区间"),
+            ("| 前后端共享 HTTP", "跨模块计算结果", DELIVERY,
+             "## 2. 找到真实边界", "### 内部计算结果也有明确消费合同"),
+        )
+        for prefix, trigger, owner, parent, topic in cases:
+            with self.subTest(topic=topic):
+                rows = [line for line in matrix.splitlines() if line.startswith(prefix)]
+                self.assertEqual(len(rows), 1)
+                self.assertIn(trigger, rows[0])
+                self.assertEqual(method_references(rows[0]), [owner.name])
+                self.assertIn(topic, section(owner, parent).splitlines())
+
+    def test_persisted_drafts_do_not_borrow_a_new_authoritative_version(self) -> None:
+        self.require(
+            ACTIVE, "### 持久草稿保留原始基线",
+            "原始基准版本或可验证的基准内容", "不能给旧草稿换绑基准",
+            "干净旧副本服从当前权威内容", "无基线或冲突草稿保留内容",
+            "合法同基线修改仍能保存", "正式编辑和草稿保存入口",
+            "没有持久草稿的编辑不增加恢复设施",
+        )
+
+    def test_data_eligibility_keeps_finality_authority_and_window_boundaries(self) -> None:
+        cases = (
+            ("### 缓存记录的最终性与新鲜度分别证明", (
+                "不能按较晚落盘时间把临时值升级为最终值",
+                "迟到临时值不能覆盖已确认结果", "重新缓存不延长有效期",
+                "真实存储及消费者读回", "普通不可变静态缓存不增加")),
+            ("### 后台业务不依赖界面回写", (
+                "从权威记录与有效数据推导结果", "不因刷新进入配置变更或推进配置版本",
+                "保持页面关闭且不执行客户端回写", "真实配置修改仍正常保存",
+                "纯客户端计算不增加后台服务")),
+            ("### 覆盖缺口与有效观察区间", (
+                "存在合法前值", "补出的日期不改变原值的观察时间",
+                "先验证必要起点到判定点的覆盖", "所需尾段已经覆盖",
+                "到期后的记录与未闭合记录不参与", "不能 mock 掉覆盖生产者",
+                "没有完整期间或有效窗口承诺的样本计算不增加这些限制")),
+        )
+        for topic, details in cases:
+            with self.subTest(topic=topic):
+                self.require(DATA, topic, *details)
+
+    def test_internal_result_checks_follow_the_producer_instead_of_http_types(self) -> None:
+        self.require(
+            DELIVERY, "### 内部计算结果也有明确消费合同",
+            "即使没有 HTTP 或生成类型", "对象或序列形状", "不按真值把零当缺失",
+            "正式计算生产者产生", "实际内部调用", "空结果也不能冒充成功",
+            "普通局部函数不为形式增加 DTO 或序列化层",
+        )
+
+    def test_automatic_resource_resolution_uses_discovery_instead_of_manual_samples(self) -> None:
+        body = self.require(
+            DATA, "### 运行时资源发现与自动解析",
+            "区分本轮人工补齐与产品运行时能力",
+            "稳定资源身份、来源身份、元数据版本与实际资源地址",
+            "同一解析边界", "静态且有意固定的资产不因此增加在线目录服务",
+            "实际分页与覆盖", "不能把失败写成长效的“不存在”",
+            "不在固定名单且没有本地文件", "元数据地址更新",
+            "正式消费者", "目录读取失败后的恢复",
+            "mock 掉待验证的解析器", "明确受限或不受支持的资源仍准确拒绝",
+        )
+        self.assertEqual(method_references(body), ["cache-media-and-network-performance.md"])
+        for heading in ("## 改动前预防", "## 根因治理"):
+            row = next(line for line in section(MAIN, heading).splitlines()
+                       if line.startswith("- ") and DATA.name in line)
+            self.assertIn("资源目录与自动解析", row)
+
+    def test_storage_migration_preserves_authority_references_and_real_commit(self) -> None:
+        body = self.require(
+            DATABASE, "### 正式存储归属与单向迁入",
+            "浏览器草稿不等于浏览器正式保存", "唯一正式存储",
+            "普通保存不触发存储架构迁移",
+            "源版本、目标命名空间与稳定对象身份", "保留记录间引用",
+            "迁入内容与完成标记在真实目标提交边界共同成立",
+            "不能覆盖用户已经在目标产生的新修改", "不继续作为普通读写回退",
+            "容量不足或不可用时保留输入", "没有迁移或备份要求时不增设",
+            "真实旧保存路径", "重复迁入后新修改仍在",
+            "需保留的源记录身份与内容不变", "来源读取失败、迁入中断及目标提交失败",
+            "不能暗中另建旧记录", "未受影响的任务不增加验收",
+        )
+        self.assertIn("清除网站数据后的恢复是不同承诺", body)
+        for heading in ("## 改动前预防", "## 根因治理"):
+            row = next(line for line in section(MAIN, heading).splitlines()
+                       if line.startswith("- ") and DATABASE.name in line)
+            self.assertIn("正式存储归属与迁入", row)
 
     def test_browser_and_server_constraints_keep_one_transaction_owner(self) -> None:
         self.require(
@@ -440,6 +558,30 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
             "当前调用显式传入的运行身份集合",
             "不能用未匹配的旧运行补位", "完整输入运行身份集合",
         )
+
+
+    def test_storage_payload_and_deletion_rules_reach_their_unique_owner(self) -> None:
+        for heading in ('### 写入载荷遵守真实存储协议', '### 删除范围与重新创建资格'):
+            owners = [
+                path.name for path in (ROOT / 'references').glob('*.md')
+                if heading in path.read_text(encoding='utf-8').splitlines()
+            ]
+            self.assertEqual(owners, [DATABASE.name])
+        for heading in ('## 改动前预防', '## 根因治理'):
+            route = section(MAIN, heading)
+            self.assertIn('删除范围或存储载荷', route)
+            self.assertEqual(method_references(route).count('references/database-transaction-governance.md'), 1)
+        self.require(DATABASE, '### 写入载荷遵守真实存储协议',
+                     '结构化克隆', '不能盲目用 JSON 往返处理所有类型',
+                     '经正式适配器写入真实存储')
+        self.require(DATABASE, '### 删除范围与重新创建资格',
+                     '共享对象、独立用户成果', '旧更新不得因目标缺失自动转成创建',
+                     '合法恢复不能被旧删除状态永久拦住')
+        audit = ROOT / 'references/project-audit-data-and-lifecycle.md'
+        self.require(audit, '## 6. 审计数据与生命周期', 'database-transaction-governance.md',
+                     '删除范围与重新创建资格', '写入载荷遵守真实存储协议')
+        self.require(ACTIVE, '### 自动保存先取得当前编辑事实',
+                     'database-transaction-governance.md', '删除范围与重新创建资格')
 
 
 if __name__ == "__main__":

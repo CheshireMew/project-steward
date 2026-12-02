@@ -81,6 +81,20 @@ class HardToReproduceDiagnosticTests(unittest.TestCase):
                 self.assertIn(fragment, DIAGNOSTIC_TEXT)
 
 
+    def test_cross_clock_latency_requires_calibration_and_scoped_evidence(self) -> None:
+        time = DIAGNOSTIC_TEXT.split("### 时间与累计", 1)[1].split(
+            "### 并发、所有权与顺序", 1)[0]
+        for detail in (
+            "单端耗时", "跨域相减需要可验证的偏移及误差范围",
+            "不能把负延迟截成零", "按稳定事件或请求身份关联同一次事实",
+            "来源产生新事实的间隔与传输、排队、刷新等待分别计量",
+            "受控时钟偏移", "再单独延迟一个实际阶段",
+            "局部采样只能支持其时段和已测边界",
+            "单一时钟域且不跨端归因时不增加时钟校准设施",
+        ):
+            with self.subTest(detail=detail):
+                self.assertIn(detail, time)
+
     def test_chronological_latest_uses_a_formal_total_order_under_clock_collision(
         self,
     ) -> None:

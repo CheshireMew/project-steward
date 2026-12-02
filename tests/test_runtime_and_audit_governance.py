@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from governance_text_fixtures import *
+from test_project_audit_checklist import method_references, section
 
 
 class RuntimeAndAuditGovernanceTests(unittest.TestCase):
@@ -80,6 +81,10 @@ class RuntimeAndAuditGovernanceTests(unittest.TestCase):
     def test_protocol_migrations_use_real_history_and_serialized_contracts(
         self,
     ) -> None:
+        lifecycle = SKILL_ROOT / "references/project-audit-data-and-lifecycle.md"
+        route = section(SKILL_ROOT / "references/project-audit.md", "## 6. 审计数据与生命周期")
+        self.assertEqual(method_references(route), [lifecycle.name])
+        contract = section(lifecycle, "## 6. 审计数据与生命周期")
         for fragment in (
             "只验证当前版本新数据不能证明既有用户数据可用",
             "实际序列化文件、数据库记录或线上消息",
@@ -87,7 +92,7 @@ class RuntimeAndAuditGovernanceTests(unittest.TestCase):
             "内存模型有效不能替代落地表示有效",
         ):
             with self.subTest(fragment=fragment):
-                self.assertIn(fragment, PROJECT_AUDIT_TEXT)
+                self.assertIn(fragment, contract)
 
         ordered = (
             "当前版本从零新建",

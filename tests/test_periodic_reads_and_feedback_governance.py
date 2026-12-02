@@ -20,6 +20,7 @@ class PeriodicReadsAndFeedbackGovernanceTests(unittest.TestCase):
         }
         for heading in (
             "### 周期读取必须接受有效结果",
+            "### 持续连接分别核对建连、存活与数据新鲜度",
             "### 附属提示与业务完成分开",
         ):
             with self.subTest(heading=heading):
@@ -68,6 +69,22 @@ class PeriodicReadsAndFeedbackGovernanceTests(unittest.TestCase):
             "离开或关闭后不再发起请求",
             "只数请求成功次数",
             "没有周期读取时不增加调度器",
+        ):
+            with self.subTest(detail=detail):
+                self.assertIn(detail, contract)
+
+    def test_continuous_connections_separate_establishment_liveness_and_data(self) -> None:
+        contract = section(NETWORK, "### 持续连接分别核对建连、存活与数据新鲜度")
+        for detail in (
+            "业务事件稀疏不等于连接断开", "连接存活也不证明数据新鲜",
+            "data-consumption-contracts.md", "建连与握手有合同内的有限截止",
+            "不能对健康长连接套用普通短请求总时限",
+            "卡住的连接中状态不能阻止合法重试",
+            "先收口准确旧尝试的连接、计时器和在途登记",
+            "迟到的打开、关闭与失败回调不得接管新连接",
+            "业务静默但协议存活", "建立或握手停滞", "数据过期但传输仍存活",
+            "过期输入由正式业务消费者拒绝", "最终关闭后核对资源",
+            "只有短请求或不可变静态读取时不增加心跳、长连接或恢复系统",
         ):
             with self.subTest(detail=detail):
                 self.assertIn(detail, contract)
