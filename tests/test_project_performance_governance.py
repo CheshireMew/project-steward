@@ -20,6 +20,25 @@ CACHE_MEDIA_TEXT = (
 
 class ProjectPerformanceGovernanceTests(unittest.TestCase):
 
+    def test_service_memory_limits_are_conditional_and_do_not_close_root_cause(self) -> None:
+        rules = PERFORMANCE_TEXT.split("### 资源趋势和关闭", 1)[1].split("\n## ", 1)[0]
+        for fact in ("存在容器或服务资源限制时", "实际生效的层级限额",
+                     "软限回收或节流、硬限拒绝与 OOM", "同一时段的压力、事件增量及请求结果",
+                     "宿主空闲不证明服务有余量", "重启后行为与恢复条件",
+                     "恢复服务只关闭缓解结果"):
+            self.assertIn(fact, rules)
+
+    def test_frontend_loops_require_progress_and_recovery_not_only_timeout(self) -> None:
+        heading = "### 循环进展与前台响应"
+        owners = [p.name for p in (SKILL_ROOT / "references").glob("*.md")
+                  if heading in p.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, ["project-performance-governance.md"])
+        rules = PERFORMANCE_TEXT.split(heading, 1)[1].split("\n### ", 1)[0]
+        for clause in ("不能仅按加载图标归因网络", "实际进展与工作上界",
+                       "浮点舍入、重复坐标", "正式计算或绘制入口",
+                       "外部测试超时只证明被中断", "不扩成全仓压力测试"):
+            self.assertIn(clause, rules)
+
     def test_hit_cost_filters_candidates_and_separates_write_admission(self) -> None:
         cost = CACHE_MEDIA_TEXT.split("### 缓存命中仍有计算与调度成本", 1)[1].split("### 元数据读取", 1)[0]
         self.assertIn("先用状态、对象身份等便宜字段排除无资格记录", cost)

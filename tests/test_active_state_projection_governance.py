@@ -20,6 +20,57 @@ def section(text: str, heading: str) -> str:
 
 
 class ActiveStateProjectionGovernanceTests(unittest.TestCase):
+    def test_local_page_facts_have_one_owner_and_preserve_user_state(self) -> None:
+        heading = "### 局部结果不改写全局能力与用户选择"
+        owners = [p.name for p in REFERENCES.glob("*.md")
+                  if heading in p.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, [STATE_NAME])
+        contract = section(STATE, heading)
+        self.assert_details(contract,
+            "记录、区间、查询及版本", "负责该能力的权威生产者明确声明实体级更新",
+            "数据到达本身不取得偏好写入资格", "响应式观察器",
+            "完整、不完整及再次完整", "另一消费者也保持正确能力", "正式实体级补丁",
+            "没有局部结果与共享状态的交接时不增加协调层")
+        self.assertIn("分页或区间质量影响共享状态", DATA_AUDIT)
+        self.assertIn(heading[4:], section(DATA_AUDIT, "### 外部数据的能力与结果覆盖"))
+
+    def test_preferences_restore_has_one_owner_and_cold_persistence_evidence(self) -> None:
+        heading = "### 个人偏好与对象状态按归属恢复"
+        owners = [p.name for p in REFERENCES.glob("*.md")
+                  if heading in p.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, [STATE_NAME])
+        self.assertIn(heading[4:], DATA_AUDIT)
+        contract = section(STATE, heading)
+        self.assert_details(contract,
+            "新默认只影响以后新建，还是同步已有实例，由产品合同决定",
+            "读取旧布局、打开面板、预览或取消不取得偏好写入资格",
+            "文档身份、内容修订与渲染器的局部实例编号不能互换",
+            "临时窗口命名空间不能使长期状态失联",
+            "真实持久化完成", "在防抖到期前关闭", "新进程或新会话",
+            "不能替代冷恢复证据")
+
+    def test_edit_apply_handoff_retains_document_revision_and_instance(self) -> None:
+        contract = section(STATE, "### 状态提交必须到达当前活动投影")
+        self.assert_details(contract,
+            "稳定文档身份、内容修订、目标实例与当前已生效修订",
+            "不能按标题或代码哈希合并独立文档",
+            "失败或取消不能先丢失原可用结果",
+            "首次应用、编辑改名后的重复应用、同名独立文档",
+            "真实应用失败后重试", "仅绑定字段正确不能证明消费者已经更新")
+        self.assertIn("编辑后应用到独立实例", DATA_AUDIT)
+
+    def test_progressive_computation_preserves_history_and_live_state(self) -> None:
+        contract = section(CACHE, "### 读取范围、粒度与预热按结果决定")
+        self.assert_details(contract,
+            "可见输出范围、依赖预热范围与完整业务结果范围",
+            "不能把某个项目的固定天数或条数当成通用标准",
+            "递归状态、持仓和累计统计", "合法起点或可验证检查点",
+            "历史浏览与实时消费者分别保持有效上下文",
+            "向前补算、直接跳转、返回已算范围及改变周期",
+            "未闭合记录反复修订、跨周期定稿及离开期间多条缺口",
+            "没有回退、遗漏或重复累计", "只运行本轮获准的必要范围")
+        self.assertIn("存在渐进计算时", DATA_AUDIT)
+
     def assert_details(self, text: str, *details: str) -> None:
         for detail in details:
             with self.subTest(detail=detail):

@@ -336,6 +336,27 @@ class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
                     DURABLE_TEXT + REMEDIATION_TEXT,
                 )
 
+    def test_repeated_cancellation_has_one_owner_and_a_real_audit_consumer(self) -> None:
+        heading = "### 重复取消下的释放顺序"
+        owners = [
+            path.name for path in (SKILL_ROOT / "references").glob("*.md")
+            if heading in path.read_text(encoding="utf-8").splitlines()
+        ]
+        self.assertEqual(owners, ["durable-operation-governance.md"])
+        concurrency = DURABLE_METHOD_TEXT.split("## 5. 并发和唯一所有权", 1)[1].split(
+            "## 6. 验收入口", 1
+        )[0]
+        self.assertIn(heading, concurrency.splitlines())
+        contract = concurrency.split(heading, 1)[1].split("\n### ", 1)[0]
+        self.assertIn("`await`", contract)
+        self.assertIn("`finally`", contract)
+        self.assertLess(contract.index("无依赖的退订"), contract.index("可中断等待"))
+        self.assertIn("仍被底层执行使用的租约保持到真实结束", contract)
+        audit = read("references/project-audit-data-and-lifecycle.md").split(
+            "### 请求取消后的资源与容量", 1
+        )[1].split("\n### ", 1)[0]
+        self.assertIn(f"“{heading[4:]}”", audit)
+
     def test_semantic_mutations_and_sequential_batches_use_committed_state(
         self,
     ) -> None:

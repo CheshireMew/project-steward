@@ -57,8 +57,21 @@ class ProjectAuditChecklistTests(unittest.TestCase):
     def test_checklist_topics_have_one_owner_under_their_audit_dimension(self) -> None:
         topics = (
             (LIFECYCLE, "## 6. 审计数据与生命周期", "### 重复操作与请求重放"),
+            (LIFECYCLE, "## 6. 审计数据与生命周期", "### 外部数据的能力与结果覆盖"),
+            (LIFECYCLE, "## 6. 审计数据与生命周期", "### 请求取消后的资源与容量"),
+            (RELEASE, "## 10. 审计构建、测试和发布", "### 运行依赖按实际启用能力核对"),
             (RELEASE, "## 10. 审计构建、测试和发布", "### 网站部署核对完整访问链与检查目的"),
+            (
+                RELEASE,
+                "### 网站部署核对完整访问链与检查目的",
+                "#### 切换、已有客户端与观察窗口",
+            ),
             (RELEASE, "## 10. 审计构建、测试和发布", "### 制品复用核对物理共享与迁移后的依赖"),
+            (
+                RELEASE,
+                "### 公开验证器必须实际进入保证链",
+                "#### 验证器先证明选中对象与完成条件",
+            ),
             (
                 RELEASE,
                 "### 公开验证器必须实际进入保证链",
@@ -174,7 +187,8 @@ class ProjectAuditChecklistTests(unittest.TestCase):
 
     def test_waiting_and_shared_limits_reach_the_existing_specialist_owners(self) -> None:
         lifecycle = section(LIFECYCLE, "## 6. 审计数据与生命周期")
-        for trigger in ("共享限制及等待状态说明", "存在周期读取、附属网络提示"):
+        for trigger in ("共享限制及等待状态说明", "周期读取、附属网络提示",
+                        "历史分页与来源回看窗口"):
             with self.subTest(trigger=trigger):
                 self.assertIn(trigger, lifecycle)
         for target in (
@@ -282,6 +296,8 @@ class ProjectAuditChecklistTests(unittest.TestCase):
         self.assertTrue(LIFECYCLE.is_file())
         checklist = section(LIFECYCLE, "## 6. 审计数据与生命周期")
         for heading in (
+            "### 外部数据的能力与结果覆盖",
+            "### 请求取消后的资源与容量",
             "### 备份与恢复的目标状态",
             "### 重复操作与请求重放",
             "### 恢复、编辑与终止的后续动作",
@@ -293,6 +309,32 @@ class ProjectAuditChecklistTests(unittest.TestCase):
                 ]
                 self.assertEqual(owners, [LIFECYCLE])
                 self.assertIn(heading, checklist.splitlines())
+
+    def test_external_data_and_runtime_checks_consume_existing_contracts(self) -> None:
+        routes = (
+            (LIFECYCLE, "### 外部数据的能力与结果覆盖",
+             ["data-consumption-contracts.md", PREVENTION.name]),
+            (RELEASE, "### 运行依赖按实际启用能力核对",
+             ["external-tool-compatibility.md"]),
+        )
+        for owner, heading, expected in routes:
+            with self.subTest(heading=heading):
+                references = method_references(section(owner, heading))
+                self.assertEqual(references, expected)
+                for target in references:
+                    resolved = (owner.parent / target).resolve()
+                    self.assertTrue(resolved.is_relative_to(SKILL_ROOT.resolve()))
+                    self.assertTrue(resolved.is_file())
+
+    def test_cancellation_check_reaches_the_shared_release_order_owner(self) -> None:
+        checklist = section(LIFECYCLE, "## 6. 审计数据与生命周期")
+        self.assertEqual(method_references(checklist).count(DURABLE.name), 1)
+        cancellation = section(LIFECYCLE, "### 请求取消后的资源与容量")
+        topic = "### 重复取消下的释放顺序"
+        self.assertIn(f"“{topic[4:]}”", cancellation)
+        self.assertIn(topic, section(DURABLE, "## 5. 并发和唯一所有权").splitlines())
+        self.assertEqual(method_references(section(DURABLE, "## 6. 验收入口")),
+                         [VERIFICATION.name])
 
     def test_follow_up_checks_bind_each_surface_to_failure_and_consumption(self) -> None:
         topic = section(LIFECYCLE, "### 恢复、编辑与终止的后续动作")
