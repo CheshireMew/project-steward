@@ -176,6 +176,33 @@ class StagedResultGovernanceTests(unittest.TestCase):
 
 
 class DerivedArtifactGovernanceTests(unittest.TestCase):
+    def test_independent_sources_and_snapshots_reach_the_delivery_boundary(self) -> None:
+        heading = "### 独立源码中的共享片段与执行快照"
+        owners = [p.name for p in (SKILL_ROOT / "references").glob("*.md")
+                  if heading in p.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(owners, ["derived-artifact-governance.md"])
+        entry, variants = DERIVED_TEXT.split("## 2. 多份产物先选择演化合同", 1)
+        self.assertIn("独立交付的源码只共享部分内容", entry)
+        variants = variants.split("\n## ", 1)[0]
+        self.assertEqual(variants.splitlines().count(heading), 1)
+        body = variants.split(heading, 1)[1].split("\n### ", 1)[0]
+        for fact in (
+            "允许直接引用公共模块时优先复用", "权威来源、适用版本、起止边界",
+            "冻结版本不参与同步", "写入任何目标前停止", "只读检查和更新使用同一份差异计算",
+            "逐字节比较片段外内容与冻结版本", "再次检查应无差异", "不会传播或被覆盖",
+            "制造边界歧义", "整批目标仍保持原样", "直接与传递依赖",
+            "隔离开发目录的回退解析", "抽掉一个必需依赖", "新快照和真实旧快照",
+        ):
+            with self.subTest(fact=fact):
+                self.assertIn(fact, body)
+        owner = "change-prevention-verification.md"
+        self.assertIn(f"`{owner}` 的“实际运行入口与产物”", body)
+        delivery = (SKILL_ROOT / "references" / owner).read_text(encoding="utf-8")
+        self.assertIn("| 实际运行入口与产物 |", delivery)
+        matrix, output = DERIVED_TEXT.split("## 10. 真实验证矩阵", 1)[1].split("## 11. 输出合同", 1)
+        self.assertIn("**独立源码与执行快照**按第 2 节", matrix)
+        self.assertIn("受管片段、保留差异与执行快照的依赖及加载证据", output)
+
     def test_historical_restore_keeps_one_owner_and_original_identity(self) -> None:
         heading = "### 不可变历史与可重建投影分开恢复"
         owners = [

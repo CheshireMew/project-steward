@@ -24,6 +24,7 @@ class HistoricalDataGovernanceTests(unittest.TestCase):
             (DATA, "## 4. 展示快照不能替代业务就绪", "### 多条件筛选的缺失值"),
             (DATA, "## 4. 展示快照不能替代业务就绪", "### 跨入口追踪权威来源"),
             (DATA, "## 5. 时间窗口不能用记录数量代替", "### 独立进度与共同截止"),
+            (DATA, "## 5. 时间窗口不能用记录数量代替", "### 各来源进度与汇总状态"),
             (DATA, "## 5. 时间窗口不能用记录数量代替", "### 派生序列与实际显示位置"),
             (CACHE, "## 2. 后台切换与请求缓存", "### 来源回看窗口与持久历史分别读取"),
         )
@@ -95,6 +96,19 @@ class HistoricalDataGovernanceTests(unittest.TestCase):
         for fact in ("候选全集", "明确限定榜内", "满足、不满足与未知", "榜外可命中",
                      "必要字段缺失后恢复", "实际写入", "合取失败或析取成功", "有效空集"):
             self.assertIn(fact, body)
+
+    def test_source_progress_and_aggregate_state_reach_distinct_consumers(self) -> None:
+        body = section(DATA, "### 各来源进度与汇总状态")
+        for fact in (
+            "按来源还是按整个对象生效", "最近有效事件、最近处理完成和各方共同覆盖的位置",
+            "汇总值不能充当每个来源的处理游标", "按提交顺序生效",
+            "相同初始状态", "事件时间正序和逆序提交", "正式存储和实际消费者逐步读回",
+            "所属来源仍可推进，最近有效事件不倒退", "重复提交或处理失败",
+            "另一来源的资格与副作用次数", "唯一生效者", "不要求不同提交顺序选中同一来源",
+        ):
+            with self.subTest(fact=fact):
+                self.assertIn(fact, body)
+        self.assertIn("各来源进度与汇总依据", section(DATA, "## 7. 输出与停止"))
 
     def test_background_source_and_joint_cutoff_reach_actual_values(self) -> None:
         source = section(DATA, "### 跨入口追踪权威来源")

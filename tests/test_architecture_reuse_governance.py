@@ -37,6 +37,61 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
             "正式组合根产生业务消费者",
             "注入依赖的实际能力与最终接口")
 
+    def test_migration_uses_scoped_checks_before_and_after_the_change(self) -> None:
+        plan = section(VERIFICATION, "## 6. 实施与退出").split("用户要求治理时", 1)[0]
+        checks = section(VERIFICATION, "## 7. 真实验证")
+        output = section(VERIFICATION, "## 8. 输出")
+        methods = {p.name: p.read_text(encoding="utf-8").splitlines()
+                   for p in REFERENCES.glob("*.md")}
+        for trigger, topic, evidence in (
+            ("多处决定同一规则", "同一规则在不同入口的行为对照", "首次分歧"),
+            ("移动协作者", "协作者的绑定时机", "实际接收者"),
+            ("合并在途工作", "共享任务与订阅的同键交接", "同键交接和关闭结果"),
+        ):
+            heading = "### " + topic
+            with self.subTest(topic=topic):
+                self.assertIn(trigger, plan)
+                self.assertEqual(checks.splitlines().count(heading), 1)
+                self.assertEqual([name for name, lines in methods.items() if heading in lines],
+                                 [VERIFICATION_NAME])
+                self.assertIn(evidence, output)
+
+    def test_rule_comparison_links_each_special_case_to_its_owner(self) -> None:
+        body = section(VERIFICATION, "### 同一规则在不同入口的行为对照").split("\n### ", 1)[0]
+        self.assert_details(body,
+            "允许不同的策略及各自依据", "同一份输入序列和初始状态",
+            "各正式入口", "独立确定的预期", "重复输入、交错完成或失败后恢复",
+            "状态变化、对外结果和副作用次数", "首次分歧及其生产者",
+            "各端测试读取同一份", "保留合法差异")
+        for name, topic in (
+            ("data-consumption-contracts.md", "各来源进度与汇总状态"),
+            ("derived-artifact-governance.md", "独立源码中的共享片段与执行快照"),
+        ):
+            with self.subTest(name=name):
+                self.assertIn(f"`{name}` 的“{topic}”", body)
+                target = (REFERENCES / name).read_text(encoding="utf-8")
+                self.assertIn("### " + topic, target.splitlines())
+
+    def test_binding_time_is_checked_through_the_real_caller(self) -> None:
+        body = section(VERIFICATION, "### 协作者的绑定时机").split("\n### ", 1)[0]
+        self.assert_details(body,
+            "构造时固定、调用时查找，还是重建后切换", "闭包、已绑定方法、转发属性和事件监听",
+            "结果可区分的两个实例", "沿同一入口复查实际接收者、调用次数和结果",
+            "旧监听何时解除", "固定绑定允许旧实例继续使用原依赖",
+            "不为此增加产品热切换能力")
+
+    def test_shared_cleanup_cannot_release_a_successor_with_the_same_key(self) -> None:
+        body = section(VERIFICATION, "### 共享任务与订阅的同键交接").split("\n### ", 1)[0]
+        owner = "cache-media-and-network-performance.md"
+        topic = "请求全过程的截止与恢复"
+        self.assertIn(f"`{owner}` 的“{topic}”", body)
+        self.assertIn("### " + topic, (REFERENCES / owner).read_text(encoding="utf-8").splitlines())
+        self.assert_details(body,
+            "实际任务或订阅身份", "底层注册次数", "另一个仍能收到事件且没有重复通知",
+            "最后一次退订", "暂停旧任务，启动同键新任务，再放行旧任务",
+            "另一调用加入新任务", "误减等待者或取消新任务", "收尾期间关闭",
+            "排空与实际释放", "串行交接", "仍由各业务所有者决定")
+
     def test_numeric_candidates_reach_contract_comparison_and_existing_artifact_owner(self) -> None:
         heading = "### 数值实现按目标合同对照"
         comparison = ARCHITECTURE.split("### 相近实现先比较计量与边界合同", 1)[1].split("\n### ", 1)[0]

@@ -115,6 +115,7 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
             "### 正式存储归属与单向迁入": DATABASE,
             "### 持久草稿保留原始基线": ACTIVE,
             "### 缓存记录的最终性与新鲜度分别证明": DATA,
+            "### 外部计价规则与预算判断": DATA,
             "### 可修订历史保持同一计算口径": DATA,
             "### 后台业务不依赖界面回写": DATA,
             "### 覆盖缺口与有效观察区间": DATA,
@@ -183,7 +184,10 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
     def test_data_contract_is_reached_only_by_applicable_governance_routes(self) -> None:
         target = "references/data-consumption-contracts.md"
         for heading in ("## 改动前预防", "## 根因治理"):
-            self.assertEqual(method_references(section(MAIN, heading)).count(target), 1)
+            route = section(MAIN, heading)
+            self.assertEqual(method_references(route).count(target), 1)
+            row = next(line for line in route.splitlines() if target in method_references(line))
+            self.assertIn("外部计价规则与预算判断", row)
         self.assertNotIn(target, method_references(section(MAIN, "## 项目研究与讲解")))
         matrix = section(AUDIT, "### 运行时边界按实际表面加载")
         self.assertEqual(method_references(matrix).count(DATA.name), 1)
@@ -208,6 +212,16 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
         self.assertIn("没有期间承诺的纯样本统计保持原义", body)
         self.assertIn("不能为了一个业务入口把所有展示接口改成等待全部来源", body)
         self.assertIn("周期计算先明确业务日历", body)
+
+    def test_pricing_updates_reach_the_budget_decision(self) -> None:
+        heading = "### 外部计价规则与预算判断"
+        self.require(
+            DATA, heading,
+            "本地折算费用与服务方账单", "核对时间不能代替生效时间",
+            "不拼接新旧价格", "不覆盖上次有效版本", "同值手动配置及已有任务",
+            "不追改已记费用", "失败不改变上次成功时间", "上限设在两者之间",
+            "下一次请求是否实际发出", "达到和超过上限", "只更新静态说明",
+        )
 
     def test_revisable_history_preserves_basis_and_immutable_evidence(self) -> None:
         heading = "### 可修订历史保持同一计算口径"
