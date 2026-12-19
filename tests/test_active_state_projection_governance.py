@@ -71,6 +71,15 @@ class ActiveStateProjectionGovernanceTests(unittest.TestCase):
             "没有回退、遗漏或重复累计", "只运行本轮获准的必要范围")
         self.assertIn("存在渐进计算时", DATA_AUDIT)
 
+    def test_window_reuse_and_recovery_are_checked_at_their_own_boundaries(self) -> None:
+        warmup = section(CACHE, "### 读取范围、粒度与预热按结果决定")
+        deadline = section(CACHE, "### 请求全过程的截止与恢复")
+        self.assert_details(warmup, "后台消费者", "工作进程重建", "新增量与实际处理量",
+                            "暂时失败", "历史终点", "原实例")
+        self.assert_details(deadline, "状态码先于正文解析", "Retry-After", "秒数和日期")
+        self.assertNotIn("Retry-After", warmup)
+        self.assertNotIn("工作进程重建", deadline)
+
     def assert_details(self, text: str, *details: str) -> None:
         for detail in details:
             with self.subTest(detail=detail):

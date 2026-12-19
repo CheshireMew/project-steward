@@ -19,6 +19,7 @@ class HistoricalDataGovernanceTests(unittest.TestCase):
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 历史的形成方式与有效起点"),
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 字段完整性逐记录传递"),
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 历史时间范围与分页端点"),
+            (DATA, "## 5. 时间窗口不能用记录数量代替", "### 派生序列与实际显示位置"),
             (CACHE, "## 2. 后台切换与请求缓存", "### 来源回看窗口与持久历史分别读取"),
         )
         sources = {p: p.read_text(encoding="utf-8").splitlines()
@@ -38,6 +39,7 @@ class HistoricalDataGovernanceTests(unittest.TestCase):
             ("历史形成方式与资格起点", "历史的形成方式与有效起点", "旧存储", DATA),
             ("逐记录字段与聚合质量", "字段完整性逐记录传递", "稳定身份", DATA),
             ("历史日期与分页端点", "历史时间范围与分页端点", "相邻真实页面", DATA),
+            ("派生序列按位置显示", "派生序列与实际显示位置", "位置、对应记录和实际读数", DATA),
             ("来源窗口与持久历史", "来源回看窗口与持久历史分别读取", "重建消费者", CACHE),
         )
         rows = [line.split("|")[1:-1] for line in checklist.splitlines()
@@ -55,6 +57,20 @@ class HistoricalDataGovernanceTests(unittest.TestCase):
                      if "历史分页与来源回看窗口" in line)
         self.assertEqual(method_references(route), ["active-state-projection-governance.md", CACHE.name])
         self.assertIn("冷热历史读取", route)
+
+    def test_displayed_series_routes_preserve_each_consumer_and_observation(self) -> None:
+        route = section(AUDIT, "## 6. 审计数据与生命周期")
+        self.assertIn("本地计算的序列也适用", route)
+        body = section(DATA, "### 派生序列与实际显示位置")
+        self.assertIn(CACHE.name, method_references(body))
+        for observation in (
+            "分别列出计算和显示路径", "稳定记录身份", "独立期望值",
+            "新序列与位置映射", "起点相同但前置记录数变化",
+            "原窗口、另一窗口、返回原窗口", "旧请求迟到", "原时间不变",
+            "预热区内的修订", "实际命中的记录", "未验证", "无位置对应关系",
+        ):
+            with self.subTest(observation=observation):
+                self.assertIn(observation, body)
 
     def test_history_eligibility_distinguishes_allowed_recalculation_and_old_storage(self) -> None:
         body = section(DATA, "### 历史的形成方式与有效起点")

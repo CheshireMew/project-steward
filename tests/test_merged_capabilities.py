@@ -38,7 +38,25 @@ class MergedCapabilityTests(unittest.TestCase):
     def test_every_active_reference_has_a_main_route(self) -> None:
         active = {path.name for path in (SKILL_ROOT / 'references').glob('*.md')}
         routed = set(re.findall('references/([A-Za-z0-9._-]+\\.md)', SKILL_TEXT))
-        self.assertEqual(active, routed)
+        # These methods have an explicit reader in their routed owner. A bare
+        # cross-reference elsewhere must not hide a missing dispatch.
+        indirect = {
+            "project-performance-governance.md": {
+                "operation-cost-and-value.md": "完整读取",
+                "cache-media-and-network-performance.md": "固定读取",
+            },
+            "project-audit.md": {"project-audit-data-and-lifecycle.md": "完整读取该清单"},
+            "durable-operation-governance.md": {"durable-operation-verification.md": "完整读取"},
+        }
+        dispatched = set()
+        for owner, rules in indirect.items():
+            self.assertIn(owner, routed)
+            lines = (SKILL_ROOT / "references" / owner).read_text(encoding="utf-8").splitlines()
+            for name, instruction in rules.items():
+                with self.subTest(owner=owner, method=name):
+                    self.assertTrue(any(f"`{name}`" in line and instruction in line for line in lines))
+                    dispatched.add(name)
+        self.assertEqual(active, routed | dispatched)
 
     def test_user_environment_resources_have_one_active_route(self) -> None:
         reference = SKILL_ROOT / 'references' / 'user-environment-governance.md'
