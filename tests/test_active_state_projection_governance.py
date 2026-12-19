@@ -20,6 +20,13 @@ def section(text: str, heading: str) -> str:
 
 
 class ActiveStateProjectionGovernanceTests(unittest.TestCase):
+    def test_recovery_and_early_interaction_survive_delayed_delivery(self) -> None:
+        query = section(STATE, "### 查询结果与派生位置")
+        self.assert_details(query, "故障未解除期间可达", "同文案去重、队列挤出与切页返回",
+                            "不同对象", "已有独立入口或已自动恢复", "重试并读取正确结果")
+        self.assert_details(STATE, "从首次可操作起检查", "实际编辑后分别放行成功、失败再重试",
+                            "未改字段正常恢复", "保存后重开仍一致", "未编辑路径")
+
     def test_local_page_facts_have_one_owner_and_preserve_user_state(self) -> None:
         heading = "### 局部结果不改写全局能力与用户选择"
         owners = [p.name for p in REFERENCES.glob("*.md")

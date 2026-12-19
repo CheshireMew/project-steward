@@ -3,6 +3,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
+from test_project_audit_checklist import method_references, section
+
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SKILL_TEXT = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
@@ -84,6 +86,33 @@ class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
         ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, DURABLE_TEXT)
+
+
+class SharedStorageOwnershipTests(unittest.TestCase):
+    database = SKILL_ROOT / "references" / "database-transaction-governance.md"
+
+    def test_shared_resource_is_checked_across_distinct_objects(self) -> None:
+        body = section(self.database, "### 多对象共享的写入约束")
+        for fact in ("实际扣减、预留与释放", "本次净变化", "保留合法预留",
+                     "单独可行、合计超额", "独立读取", "流水与失败方状态",
+                     "额度充足", "独立额度", "无关请求不被误拒"):
+            self.assertIn(fact, body)
+
+    def test_sync_and_history_protect_only_live_dependencies(self) -> None:
+        parent = section(self.database, "## 1. 冻结实际事务与写入入口")
+        sync = "### 同步缺席与删除证据"
+        history = "### 历史裁剪与恢复依赖"
+        for heading in (sync, history):
+            self.assertIn(heading, parent.splitlines())
+        deletion = section(self.database, sync)
+        for fact in ("共同基线", "本地已接收该版本", "当前枚举完整", "冲突副本尚未落地",
+                     "不能推断删除", "复核目标版本", "不能仅推进同步位置"):
+            self.assertIn(fact, deletion)
+        self.assertEqual(method_references(deletion), ["durable-operation-governance.md"])
+        retention = section(self.database, history)
+        for fact in ("未提交草稿", "基线和中间增量", "原子切换引用",
+                     "重开后还原正文", "核对冲突判断", "解除最后一处引用"):
+            self.assertIn(fact, retention)
 
 
 if __name__ == "__main__":

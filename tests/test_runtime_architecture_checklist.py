@@ -61,6 +61,8 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
         body = self.require(
             AUDIT, "## 5. 审计架构链",
             "讲解不启动本节", "不从已有发现或测试名称反推对象范围",
+            "固定正式入口、输入基线和最终消费者", "只改变一个条件",
+            "不应受影响的对照", "只读审计不触发写入",
             "不为清单补造数据库、队列或协议",
         )
         expected = {
@@ -86,6 +88,12 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
     def test_new_topics_have_exactly_one_method_owner(self) -> None:
         topics = {
             "# 数据库事务边界": DATABASE,
+            "### 多对象共享的写入约束": DATABASE,
+            "### 同步缺席与删除证据": DATABASE,
+            "### 历史裁剪与恢复依赖": DATABASE,
+            "### 独立进度与到期观察的恢复": VERIFY,
+            "### 同步提交与本地确认之间的中断": VERIFY,
+            "### 共享订阅的容量与恢复": TRANSPORT,
             "### 运行时边界按实际表面加载": AUDIT,
             "### 排队顺序按实际冲突定义": DURABLE,
             "### 外部游标先核对比较域": DURABLE,
@@ -219,6 +227,14 @@ class RuntimeArchitectureChecklistTests(unittest.TestCase):
     def test_runtime_surfaces_reach_their_specific_recovery_and_data_contracts(self) -> None:
         matrix = section(AUDIT, "### 运行时边界按实际表面加载")
         cases = (
+            ("| 数据库写入", "共享额度、同步删除与历史裁剪", DATABASE,
+             "## 2. 会变化的资格在受保护写入点复核", "### 多对象共享的写入约束"),
+            ("| 数据目录、时序", "跨入口来源、有效条数、连续进度、缺失条件、缓存结果与联合截止", DATA,
+             "## 4. 展示快照不能替代业务就绪", "### 多条件筛选的缺失值"),
+            ("| 持久任务、队列", "独立职责与后续观察", DURABLE,
+             "# 持久操作治理", "## 6. 验收入口"),
+            ("| 消息或持续事件连接", "共享订阅容量", TRANSPORT,
+             "## 3. ACK、背压与释放必须表达真实事实", "### 共享订阅的容量与恢复"),
             ("| 异步查询或保存反馈", "持久草稿", ACTIVE,
              "# 活动状态与派生反馈", "### 持久草稿保留原始基线"),
             ("| 数据目录、时序", "最终值、新鲜度", DATA,

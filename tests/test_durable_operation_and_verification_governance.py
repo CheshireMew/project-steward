@@ -4,6 +4,8 @@ import unittest
 import re
 from pathlib import Path
 
+from test_project_audit_checklist import method_references, section
+
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,6 +54,27 @@ class DurableOperationAndVerificationGovernanceTests(unittest.TestCase):
             if "# 持久操作的真实验收\n" in path.read_text(encoding="utf-8")
         ]
         self.assertEqual(owners, ["durable-operation-verification.md"])
+
+    def test_recovery_cases_reach_their_own_decision_rules(self) -> None:
+        path = SKILL_ROOT / "references/durable-operation-verification.md"
+        cases = (
+            ("## 2. 独立维护与暂时受阻记录", "### 独立进度与到期观察的恢复",
+             "data-consumption-contracts.md", "### 独立进度与共同截止",
+             ("轮流", "实际参与计算的值和版本", "效果不重复", "主判定提前结束",
+              "两个到期点之间中断", "未到期结果不提前", "未约定后续观察")),
+            ("## 6. 客户端未确认提交", "### 同步提交与本地确认之间的中断",
+             "database-transaction-governance.md", "### 同步缺席与删除证据",
+             ("远端提交后", "未接收副本的删除", "确认位置与本地内容一致",
+              "不会覆盖较新版本", "真实删除仍可传播")),
+        )
+        for parent, topic, owner, decision, facts in cases:
+            with self.subTest(topic=topic):
+                self.assertIn(topic, section(path, parent).splitlines())
+                body = section(path, topic)
+                self.assertEqual(method_references(body), [owner])
+                self.assertTrue(section(path.parent / owner, decision))
+                for fact in facts:
+                    self.assertIn(fact, body)
 
     def test_shared_maintenance_isolation_reaches_every_real_consumer(self) -> None:
         owner = DURABLE_METHOD_TEXT.split("### 共享调度中的独立维护职责", 1)[1].split(

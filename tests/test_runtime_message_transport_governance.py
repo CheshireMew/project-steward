@@ -3,6 +3,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
+from test_project_audit_checklist import section
+
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 MAIN_TEXT = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
@@ -70,6 +72,15 @@ class RuntimeMessageTransportGovernanceTests(unittest.TestCase):
         ):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, TRANSPORT_TEXT)
+
+    def test_shared_capacity_isolates_rejections_and_restores_live_demand(self) -> None:
+        path = SKILL_ROOT / "references" / "runtime-message-transport-governance.md"
+        body = section(path, "### 共享订阅的容量与恢复")
+        for fact in ("实际计数单位", "分类上限与保留容量", "最后一位消费者退出",
+                     "保留已生效订阅", "允许重试的缺项", "已取消的需求不复活",
+                     "恰好满额和再申请一项", "正式生产者发送新消息",
+                     "永久拒绝项不循环重试", "没有共享限额"):
+            self.assertIn(fact, body)
 
     def test_actual_target_runtime_precedes_performance_claims(self) -> None:
         ordered = (

@@ -19,6 +19,13 @@ CACHE_MEDIA_TEXT = (
 
 
 class ProjectPerformanceGovernanceTests(unittest.TestCase):
+    def test_observation_window_and_consumer_limit_the_claim(self) -> None:
+        measurement = PERFORMANCE_TEXT.split("## 5. ", 1)[1].split("## 6. ", 1)[0]
+        for text in ("最长调度周期和兜底路径", "受控时钟驱动真实调度", "窗口不足只报告期间计数",
+                     "替换存储后端或模拟输出消费者", "禁止据此推算端到端提速",
+                     "提前开放编辑按 `active-state-projection-governance.md` 验收"):
+            self.assertIn(text, measurement)
+
 
     def test_service_memory_limits_are_conditional_and_do_not_close_root_cause(self) -> None:
         rules = PERFORMANCE_TEXT.split("### 资源趋势和关闭", 1)[1].split("\n## ", 1)[0]

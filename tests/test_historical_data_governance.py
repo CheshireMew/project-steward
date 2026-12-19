@@ -19,6 +19,11 @@ class HistoricalDataGovernanceTests(unittest.TestCase):
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 历史的形成方式与有效起点"),
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 字段完整性逐记录传递"),
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 历史时间范围与分页端点"),
+            (DATA, "## 2. 时间在进入权威边界前保留语义", "### 有效条数与连续进度"),
+            (DATA, "## 3. 历史恢复与实时动作使用不同消费资格", "### 缓存键稳定时仍按结果判定复用资格"),
+            (DATA, "## 4. 展示快照不能替代业务就绪", "### 多条件筛选的缺失值"),
+            (DATA, "## 4. 展示快照不能替代业务就绪", "### 跨入口追踪权威来源"),
+            (DATA, "## 5. 时间窗口不能用记录数量代替", "### 独立进度与共同截止"),
             (DATA, "## 5. 时间窗口不能用记录数量代替", "### 派生序列与实际显示位置"),
             (CACHE, "## 2. 后台切换与请求缓存", "### 来源回看窗口与持久历史分别读取"),
         )
@@ -71,6 +76,36 @@ class HistoricalDataGovernanceTests(unittest.TestCase):
         ):
             with self.subTest(observation=observation):
                 self.assertIn(observation, body)
+
+    def test_eligible_limit_and_continuous_progress_have_distinct_controls(self) -> None:
+        body = section(DATA, "### 有效条数与连续进度")
+        for fact in ("去重后计数", "沿正式游标向前补取", "保留原始截断顺序",
+                     "区间外的附带记录", "已读位置和已完成位置", "允许稀疏采样",
+                     "未完成尾项", "补齐并重启后", "副作用次数"):
+            self.assertIn(fact, body)
+
+    def test_cache_reuse_depends_on_business_outcome(self) -> None:
+        body = section(DATA, "### 缓存键稳定时仍按结果判定复用资格")
+        for fact in ("可重试失败", "成功响应中的处理中状态", "部分结果",
+                     "有效空结果仍可复用", "同一键", "取得最终结果", "跨重启复查"):
+            self.assertIn(fact, body)
+
+    def test_missing_fields_block_only_undecided_candidates(self) -> None:
+        body = section(DATA, "### 多条件筛选的缺失值")
+        for fact in ("候选全集", "明确限定榜内", "满足、不满足与未知", "榜外可命中",
+                     "必要字段缺失后恢复", "实际写入", "合取失败或析取成功", "有效空集"):
+            self.assertIn(fact, body)
+
+    def test_background_source_and_joint_cutoff_reach_actual_values(self) -> None:
+        source = section(DATA, "### 跨入口追踪权威来源")
+        for fact in ("前台请求、后台调度与恢复入口", "权威值与本地旧副本",
+                     "关闭页面后从冷启动", "中断并恢复来源", "仍从本地取得"):
+            self.assertIn(fact, source)
+        joint = section(DATA, "### 独立进度与共同截止")
+        for fact in ("不能把失败端的进度一起推进", "覆盖且口径兼容", "该点的各自状态",
+                     "无法重建", "主判定完成与后续观察到期", "已有独立观察约定"):
+            self.assertIn(fact, joint)
+        self.assertEqual(method_references(joint), ["durable-operation-governance.md"])
 
     def test_history_eligibility_distinguishes_allowed_recalculation_and_old_storage(self) -> None:
         body = section(DATA, "### 历史的形成方式与有效起点")
