@@ -20,7 +20,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 7. 建立、采用、升级或检查项目模板：项目基线与模板。
 8. 把稳定默认写入模板：模板演进。
 9. 独立的界面审查、设计、美化、交互和画面验收：交给 `$ui-craft`；本 Skill 负责项目级影响与治理。
-10. 审计、重写 README 或制作 GitHub 主页视觉：README 与主页。
+10. 审计、重写 README 或制作项目 Logo、GitHub 主页视觉：README 与主页。
 11. 治理项目日志、LLM 记录、长期记忆、TTS 或日志查看结果：人性化日志。
 12. 初始化 Git、创建仓库、提交、推送、改变可见性或验证远端：仓库建立与发布。
 13. 选择、应用或批量治理许可证与第三方授权：许可证治理。
@@ -150,7 +150,7 @@ Windows 本地桌面应用或本地网页的双击启动入口读取 `references
 
 ## README 与主页
 
-读取 `references/readme-delivery.md`，建立覆盖 Git 边界、README 正文、视觉、多语言、许可证、Star History、Topics、About Description/Website、验证与停止位置的交付账本；只读停在账本，优化、重写或完整处理才实施。再读 `references/content-architecture.md`，先完成用途、主要能力和首次使用，再选展示素材。完整优化或含 Logo、hero 时由 `references/visual-direction.md` 完成代码优先的正式身份源调查，再按需读 `references/project-native-hero.md` 和 `references/github-readme-canvas.md`。多语言、个人入口和仓库状态区由 `scripts/readme_header.py` 按 `assets/readme-profile/profile.json` 消费真实项目事实。公开 GitHub 仓库完整优化默认交付 Star History、Topics 与 About：Star History 读取 `references/github-star-history.md` 和 `references/repository-publication.md`，Topics 由 `scripts/github_topics.py` 写入回读，About 由 `scripts/github_about.py` 写入回读；除非用户退出或不适用，缺少任一真实消费者的成功结果都不能完成整项交付。同次新建公开仓库时，按交付账本在建仓和首推后接续检查。按需选择：
+读取 `references/readme-delivery.md`，建立覆盖 Git 边界、README 正文、视觉、多语言、许可证、Star History、Topics、About Description/Website、验证与停止位置的交付账本；只读停在账本，单独制作 Logo 只处理该素材。再读 `references/content-architecture.md`，整页交付时先完成用途、主要能力和首次使用，再选展示素材。完整优化或含 Logo、hero 时由 `references/visual-direction.md` 完成代码优先的正式身份源调查。用 AI 生图制作 Logo 时执行其中的“AI Logo 选稿与定稿”，等待用户选稿后再生成单图。按需读 `references/project-native-hero.md` 和 `references/github-readme-canvas.md`。多语言、个人入口和仓库状态区由 `scripts/readme_header.py` 按 `assets/readme-profile/profile.json` 消费真实项目事实。公开 GitHub 仓库完整优化默认交付 Star History、Topics 与 About：Star History 读取 `references/github-star-history.md` 和 `references/repository-publication.md`，Topics 由 `scripts/github_topics.py` 写入回读，About 由 `scripts/github_about.py` 写入回读；除非用户退出或不适用，缺少任一真实消费者的成功结果都不能完成整项交付。同次新建公开仓库时，按交付账本在建仓和首推后接续检查。按需选择：
 
 - SVG 与混合视觉：`references/svg-production.md`、`references/hybrid-svg-production.md`
 - 动效：`references/motion-production.md`

@@ -86,7 +86,7 @@ class ReadmeContentGovernanceTests(unittest.TestCase):
         for outcome in (
             "当前是否已经初始化 Git",
             "README 不存在时选择新写",
-            "设计和写作不打开、查看、渲染、OCR、取色或分析任何图片",
+            "写作不读取图片",
             "配置的完整语言页和贡献指南已经交付",
             "判断 Logo 缺失前已经先调查代码、配置、正式资源声明与消费端",
             "缺少 `README.en.md`、`README.ja.md`",
@@ -333,7 +333,7 @@ class ReadmeContentGovernanceTests(unittest.TestCase):
     def test_readme_writing_uses_only_project_truth_and_never_reads_images(self) -> None:
         for fragment in (
             "图片退出写作真源",
-            "项目是这三类任务的唯一真源",
+            "项目是公开事实的唯一真源",
             "不得打开、查看、截图、渲染、OCR、取色、临摹或分析",
             "不得从图片推断项目事实、主题、结构、语气或措辞",
             "图片内容始终排除",
@@ -342,13 +342,17 @@ class ReadmeContentGovernanceTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, CONTENT_TEXT)
 
-        for fragment in (
-            "项目事实、语义概念、几何合同、素材源码结构",
-            "视觉验收不得打开、查看、截图或渲染最终候选",
-            "报告必须明确没有进行人工画面判断",
-        ):
-            with self.subTest(fragment=fragment):
-                self.assertIn(fragment, DELIVERY_TEXT)
+        self.assertIn("选稿不改变写作依据", CONTENT_TEXT)
+        order = DELIVERY_TEXT.split("## 4. 内容、视觉与多语言顺序", 1)[1].split(
+            "\n## ", 1
+        )[0]
+        discovery = order.index("代码优先的正式身份源调查")
+        pause = order.index("选稿期间暂停 Logo 接入")
+        self.assertLess(discovery, pause)
+        self.assertLess(pause, order.index("scripts/readme_header.py"))
+        self.assertIn("项目事实、语义概念、几何合同、素材源码结构", DELIVERY_TEXT)
+        self.assertIn("AI Logo 按 `visual-direction.md` 核对选稿与成品", DELIVERY_TEXT)
+        self.assertIn("其他视觉验收不得打开、查看、截图或渲染最终候选", DELIVERY_TEXT)
 
     def test_project_definition_rejects_defensive_filler_in_every_language(self) -> None:
         for fragment in (
@@ -378,13 +382,14 @@ class ReadmeContentGovernanceTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, CONTENT_TEXT)
 
-        for fragment in (
-            "宿主依赖证据、宿主中立结论与公开身份排除项：",
-            "用 `--forbid-public-term` 传给全部活动语言",
-            "宿主中立时增加全部活动语言的公开身份排除审计",
-        ):
-            with self.subTest(fragment=fragment):
-                self.assertIn(fragment, DELIVERY_TEXT)
+        self.assertIn("宿主依赖证据、宿主中立结论与公开身份排除项：", DELIVERY_TEXT)
+        sequence = DELIVERY_TEXT.split("## 4. 内容、视觉与多语言顺序", 1)[1].split(
+            "\n## ", 1
+        )[0]
+        audit = next(line for line in sequence.splitlines() if "scripts/audit_readme.py" in line)
+        self.assertIn("宿主中立项目", audit)
+        self.assertIn("每个排除项用 `--forbid-public-term` 传给全部活动语言", audit)
+        self.assertIn("不能只检查默认语言", audit)
 
     def test_header_profile_has_one_owner_and_real_consumers(self) -> None:
         profile = json.loads(HEADER_PROFILE_PATH.read_text(encoding="utf-8"))

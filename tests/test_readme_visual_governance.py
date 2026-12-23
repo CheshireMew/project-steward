@@ -44,7 +44,7 @@ class ReadmeVisualGovernanceTests(unittest.TestCase):
         self.assertIn("项目就按独立项目处理", VISUAL_TEXT)
         self.assertIn("旧 Logo、现有 hero、机制图、结果图", VISUAL_TEXT)
         self.assertIn("不能给新素材提供母题", VISUAL_TEXT)
-        self.assertIn("不让任何图片进入后续步骤", VISUAL_TEXT)
+        self.assertIn("除下文“AI Logo 选稿与定稿”限定的用途外", VISUAL_TEXT)
 
         readme_route = SKILL_TEXT.split("## README 与主页", 1)[1].split(
             "## 许可证治理",
@@ -61,6 +61,39 @@ class ReadmeVisualGovernanceTests(unittest.TestCase):
         self.assertLess(visual_index, hero_index)
         self.assertLess(hero_index, canvas_index)
         self.assertLess(canvas_index, svg_index)
+
+    def test_ai_logo_selection_precedes_render_and_header_handoff(self) -> None:
+        route = SKILL_TEXT.split("## README 与主页", 1)[1].split("\n## ", 1)[0]
+        heading = "AI Logo 选稿与定稿"
+        self.assertLess(route.index("references/visual-direction.md"), route.index(heading))
+        self.assertEqual(1, VISUAL_TEXT.count(f"## {heading}\n"))
+        flow = VISUAL_TEXT.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+        trigger, choices, final, checks = re.split(r"(?m)^\d+\. \*\*[^*\n]+\*\* ", flow)
+        self.assertIn("已获准用 AI 生图", trigger)
+        self.assertIn("仅复用标志、按代码派生、改文案或审计时不触发", trigger)
+        self.assertIn("一张图上生成多个", choices)
+        self.assertIn("唯一编号", choices)
+        self.assertIn("选定前不生成单图", choices)
+        self.assertIn("不改 README", choices)
+        self.assertLess(final.index("用户回复编号"), final.index("单独生成"))
+        self.assertIn("对应轮次的候选图作参考", final)
+        self.assertIn("透明背景 PNG", final)
+        self.assertIn("Alpha", checks)
+        self.assertIn("浅色和深色背景", checks)
+        self.assertLess(checks.index("背景区域透明"), checks.index("页头生成器"))
+        self.assertIn("选稿不附带提交或推送权限", checks)
+
+        publication = (
+            SKILL_ROOT / "references" / "repository-publication-execution.md"
+        ).read_text(encoding="utf-8")
+        preview = publication.split("## 5. 本地主页预览", 1)[1].split("\n## ", 1)[0]
+        responsive = CANVAS_TEXT.split("## 响应式", 1)[1].split("\n## ", 1)[0]
+        for consumer in (preview, responsive, HERO_TEXT):
+            self.assertIn("visual-direction.md", consumer)
+            self.assertNotIn(f"## {heading}", consumer)
+        self.assertIn("候选图不进入发布", preview)
+        self.assertIn("其他素材不得打开图片", responsive)
+        self.assertIn("用户明确要求重新设计 Logo 时", HERO_TEXT)
 
     def test_images_cannot_reenter_through_reuse_or_role_transfer(self) -> None:
         for fragment in (
