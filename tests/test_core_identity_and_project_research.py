@@ -189,10 +189,19 @@ class CoreIdentityTests(unittest.TestCase):
     def test_first_use_defaults_to_bounded_research_and_gates_absorption(
         self,
     ) -> None:
-        self.assertIn(
-            "治理项目变更、根因、README、仓库发布与可迁移经验",
-            AGENT_TEXT,
-        )
+        def interface_field(name: str) -> str:
+            values = [
+                line.split(":", 1)[1].strip().strip('"')
+                for line in AGENT_TEXT.splitlines()
+                if line.strip().startswith(f"{name}:")
+            ]
+            self.assertEqual(len(values), 1, name)
+            return values[0]
+
+        description = interface_field("short_description")
+        self.assertIn("项目研究与审计", description)
+        self.assertIn("变更预防", description)
+        prompt = interface_field("default_prompt")
         for fragment in (
             "使用 $project-steward 研究我提供的代码项目",
             "如果我没有说明更具体目标",
@@ -201,14 +210,14 @@ class CoreIdentityTests(unittest.TestCase):
             "能力吸收、原始上游、许可证和复用关系",
         ):
             with self.subTest(fragment=fragment):
-                self.assertIn(fragment, AGENT_TEXT)
+                self.assertIn(fragment, prompt)
 
-        self.assertNotIn("完整研究这个开源代码项目", AGENT_TEXT)
+        self.assertNotIn("完整研究这个开源代码项目", prompt)
         self.assertLess(
-            AGENT_TEXT.index("如果我没有说明更具体目标"),
-            AGENT_TEXT.index("只有我明确要求时"),
+            prompt.index("如果我没有说明更具体目标"),
+            prompt.index("只有我明确要求时"),
         )
-        self.assertNotIn("综合审计", AGENT_TEXT)
+        self.assertNotIn("综合审计", prompt)
 
     def test_complete_capability_absorption_has_a_bounded_research_handoff(
         self,
@@ -378,13 +387,53 @@ class CoreIdentityTests(unittest.TestCase):
             with self.subTest(research_fragment=fragment):
                 self.assertIn(fragment, PROJECT_RESEARCH_TEXT)
 
+    def test_target_priorities_guide_sampling_and_reach_the_adoption_handoff(self) -> None:
+        from test_project_audit_checklist import method_references, section
+
+        route = section(SKILL_ROOT / "SKILL.md", "## 项目研究与讲解")
+        owner = SKILL_ROOT / method_references(route)[0]
+        self.assertEqual(owner, SKILL_ROOT / "references" / "project-research.md")
+        basis = "目标项目的采用依据"
+        roles = "按任务选择操作者和入口"
+        topics = {f"### {basis}", f"#### {roles}", "#### 外部 Agent 承担全部或部分操作"}
+        for path in (SKILL_ROOT / "references").glob("*.md"):
+            if path != owner:
+                headings = path.read_text(encoding="utf-8").splitlines()
+                self.assertFalse(topics.intersection(headings), path)
+
+        early = section(owner, f"### {basis}")
+        self.assertIn(early, section(owner, "## 3. 先判断项目怎样产生价值"))
+        self.assertLess(
+            PROJECT_RESEARCH_TEXT.index(early),
+            PROJECT_RESEARCH_TEXT.index("## 4. 读取最少够用的材料"),
+        )
+        for rule in ("选择深入研究的样例前", "个人实验", "有条件的建议", "重新比较全部候选"):
+            self.assertIn(rule, early)
+
+        comparison = section(owner, f"#### {roles}")
+        self.assertIn(comparison, section(owner, "### 比较项目"))
+        self.assertIn(basis, comparison)
+        self.assertIn("沿用产品界面", comparison)
+        self.assertIn("已有 CLI、API、MCP", comparison)
+        self.assertIn("全程保持只读", comparison)
+        self.assertNotIn(basis, section(owner, "### 默认看懂项目"))
+
+        handoff = section(owner, "### 完整能力吸收研究")
+        for decision in (basis, roles):
+            self.assertIn(decision, handoff.split("```text", 1)[0])
+        fields = handoff.split("候选稳定身份：", 1)[1].split("不可弱化的用户结果", 1)[0]
+        self.assertIn("优先级理由和成立条件", fields)
+        self.assertIn("操作者、可复用入口与缺口", fields)
+
     def test_agent_first_comparison_selects_a_complete_machine_workflow(
         self,
     ) -> None:
-        comparison = PROJECT_RESEARCH_TEXT.split(
-            "#### 主要操作者是 Agent",
-            1,
-        )[1].split("### 完整能力吸收研究", 1)[0]
+        from test_project_audit_checklist import section
+
+        owner = SKILL_ROOT / "references" / "project-research.md"
+        comparison = section(owner, "#### 外部 Agent 承担全部或部分操作")
+        self.assertIn(comparison, section(owner, "### 比较项目"))
+        self.assertIn("只对交给外部 Agent 的步骤", comparison)
         for fragment in (
             "不能把来源产品的菜单、面板和手工工具数量直接改写成目标能力清单",
             "模型或 Agent 需要作出的判断",

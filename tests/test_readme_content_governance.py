@@ -104,12 +104,62 @@ class ReadmeContentGovernanceTests(unittest.TestCase):
             with self.subTest(outcome=outcome):
                 self.assertIn(outcome, DELIVERY_TEXT)
 
+    def test_reader_check_is_separate_from_structure_and_requires_a_real_first_use(self) -> None:
+        from test_project_audit_checklist import method_references, section
+
+        route = section(SKILL_ROOT / "SKILL.md", "## README 与主页")
+        delivery, content = (SKILL_ROOT / path for path in method_references(route)[:2])
+        sequence = section(delivery, "## 4. 内容、视觉与多语言顺序")
+        self.assertIn("普通读者回述测试", sequence)
+        self.assertIn("展示素材与写作依据分开", sequence)
+        identity = section(content, "### 主页主身份")
+        for action in ("必要环境", "安装和调用", "可直接发送的请求", "能看到的结果"):
+            self.assertIn(action, identity)
+        reader = section(content, "### 普通读者回述测试")
+        self.assertIn("每种语言", reader)
+        self.assertIn("遮住案例、图注和徽章", reader)
+        display = section(content, "### 展示素材与写作依据分开")
+        self.assertIn("用户明确指定并允许公开", display)
+        self.assertIn("真实输入和已认可的最终成果", display)
+        self.assertIn("不进入写作和新图设计的输入集合", display)
+        self.assertIn("不得从图片推断", section(content, "### 图片退出写作真源"))
+
+    def test_first_publication_resumes_full_delivery_but_not_an_isolated_push(self) -> None:
+        from test_project_audit_checklist import section
+
+        heading = "### 首次公开发布与完整优化"
+        refs = SKILL_ROOT / "references"
+        delivery = refs / "readme-delivery.md"
+        owners = [p.name for p in refs.glob("*.md")
+                  if heading in p.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([delivery.name], owners)
+        creation = section(refs / "repository-publication-execution.md", "## 4. 初始化 GitHub 仓库")
+        self.assertIn("readme-delivery.md", creation)
+        self.assertIn(heading[4:], creation)
+        self.assertIn("单独建仓时", creation)
+        stages = section(delivery, heading)
+        checks = ("待建仓核对", "首次提交前", "建仓后、首推前", "默认分支推送成功后")
+        self.assertEqual([stages.index(term) for term in checks],
+                         sorted(stages.index(term) for term in checks))
+        for boundary in ("私有仓库", "仅保留本地", "单独修改局部文案", "受阻"):
+            self.assertIn(boundary, stages)
+        verification = section(delivery, "## 6. 验证和发布")
+        self.assertLess(verification.index("默认分支 HEAD 等于本次推送的提交"),
+                        verification.index("派发一次调用工作流"))
+        self.assertIn("派发回执后立即停止", verification)
+        for path, title in (
+            (SKILL_ROOT / "SKILL.md", "## README 与主页"),
+            (delivery, "## 4. 内容、视觉与多语言顺序"),
+            (refs / "github-star-history.md", "## 默认完成事务"),
+        ):
+            self.assertIn("--require-star-history", section(path, title))
+
     def test_star_history_is_automatic_and_cannot_be_silently_dropped(self) -> None:
         for fragment in (
             "Star History 是现有公开 GitHub 仓库完整 README 优化的默认交付项",
             "不等待第二次专项请求",
             "只有用户明确退出",
-            "不是 GitHub 仓库、不是公开仓库、没有现有远端时才不适用",
+            "第 2 节判定最终目标不适用",
             "权限、Actions 或推送失败只能标为受阻",
             "工作流派发成功后停止并把后续层标为异步未验证",
             "只有用户另行要求远端验收时才读取已经完成的链路",
@@ -398,9 +448,9 @@ class ReadmeContentGovernanceTests(unittest.TestCase):
             "ja": ("## できること", "## そのまま依頼できます", "## ライセンスと第三者ソース"),
         }
         locale_taglines = {
-            "zh-CN": "一个帮助你研究和审计项目、预防返工、修复根因，并改善界面设计与使用体验的 Agent Skill。",
-            "en": "An Agent Skill for project research and audits, preventing rework, fixing root causes, and improving UI design and usability.",
-            "ja": "プロジェクトの調査・監査、手戻りの予防、根本原因の修正、UI デザインと使いやすさの改善を支援する Agent Skill。",
+            "zh-CN": "一个帮助你研究和审计项目、预防返工、修复根因，并治理开发与发布的 Agent Skill。",
+            "en": "An Agent Skill for project research and audits, preventing rework, fixing root causes, and governing development and publication.",
+            "ja": "プロジェクトの調査・監査、手戻りの予防、根本原因の修正、開発と公開の管理を支援する Agent Skill。",
         }
 
         for language, text in README_TEXTS.items():

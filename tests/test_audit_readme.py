@@ -640,6 +640,88 @@ class ReadmeAuditTests(unittest.TestCase):
                 passed.stdout,
             )
 
+    def test_public_chart_contract_uses_the_documented_caller_and_every_language(self) -> None:
+        source = (SKILL_ROOT / "references/github-star-history.md").read_text(encoding="utf-8")
+        caller = source.split("```yaml\n", 1)[1].split("```", 1)[0]
+        picture = source.split("```html\n", 1)[1].split("```", 1)[0]
+        repository = "sample-owner/atlas"
+        picture = picture.replace("OWNER/REPOSITORY", repository)
+        chart = "## Star History\n\n" + picture
+        with tempfile.TemporaryDirectory(prefix="steward-star-") as tmp:
+            root = Path(tmp)
+            main = root / "README.md"
+            second = root / "README.fr.md"
+            flow = root / ".github/workflows/star-history.yml"
+            flow.parent.mkdir(parents=True)
+            base = [sys.executable, str(SCRIPT), str(main)]
+            strict = [*base, "--repository", repository, "--require-star-history"]
+
+            # A partial or private README can omit both. A first public push cannot.
+            main.write_text("# Atlas\n\n## License\n", encoding="utf-8")
+            self.assertEqual(0, run(base, root).returncode)
+            missing = run(strict, root, check=False)
+            self.assertEqual(1, missing.returncode)
+            self.assertIn("missing Star History workflow", missing.stdout)
+            self.assertIn("README.md: expected one Star History section", missing.stdout)
+
+            main.write_text(chart + "\n## 许可与素材\n", encoding="utf-8")
+            flow.write_text(caller, encoding="utf-8")
+            second.write_text(chart + "\n## License\n", encoding="utf-8")
+            success = run(strict, root)
+            self.assertIn("2 README(s)", success.stdout)
+            for broken, message in (
+                ("# Atlas", "expected one"),
+                ("<!--\n" + chart + "\n-->", "expected one"),
+                ("```md\n" + chart + "```", "expected one"),
+                ("## License\n" + chart, "must appear before"),
+                (chart + chart, "expected one"),
+                ("## Star History\n## Example\n" + picture, "one visible"),
+                ("## Star History\n<pre>" + picture + "</pre>", "one visible"),
+                (chart.replace(repository, "another/atlas"), "dark source"),
+                (chart.replace("star-history-dark.svg", "star-history.svg"), "dark source"),
+                (chart.replace("scheme: light", "scheme: dark"), "light source"),
+                (chart.replace(" src=", " data-src="), "fallback"),
+            ):
+                with self.subTest(broken=broken):
+                    second.write_text(broken, encoding="utf-8")
+                    result = run(strict, root, check=False)
+                    self.assertEqual(1, result.returncode, result.stderr)
+                    self.assertIn("README.fr.md:", result.stdout)
+                    self.assertIn(message, result.stdout)
+
+            second.write_text(chart, encoding="utf-8")
+            for broken, message in (
+                (caller.replace("workflow_dispatch:", "# workflow_dispatch:"), "triggers"),
+                (caller.replace("cron:", "when:"), "cron"),
+                (caller.replace("contents: write", "contents: read"), "contents: write"),
+                (caller.replace("project-steward/", "other/"), "job using"),
+                (caller.replace("    uses:", "    if: false\n    uses:"), "unconditional"),
+                (caller + "\non: push\n", "invalid Star History workflow YAML"),
+            ):
+                with self.subTest(workflow=message):
+                    flow.write_text(broken, encoding="utf-8")
+                    result = run(strict, root, check=False)
+                    self.assertEqual(1, result.returncode, result.stderr)
+                    self.assertIn(message, result.stdout)
+            for args in (["--require-star-history"], strict[len(base):] + ["--allow-missing-languages"]):
+                self.assertEqual(2, run(base + args, root, check=False).returncode)
+
+    def test_published_audit_commands_check_real_profile_pages_and_local_caller(self) -> None:
+        import shlex
+
+        for name in ("README.md", "README.en.md", "README.ja.md"):
+            with self.subTest(page=name):
+                text = (SKILL_ROOT / name).read_text(encoding="utf-8")
+                commands = [line for line in text.splitlines()
+                            if line.startswith("python scripts/audit_readme.py ")]
+                self.assertEqual(len(commands), 1)
+                args = shlex.split(commands[0])[2:]
+                self.assertEqual(name, args[0])
+                self.assertIn("--require-star-history", args)
+                result = run([sys.executable, str(SCRIPT), *args], SKILL_ROOT)
+                self.assertIn("Managed header checked: yes", result.stdout)
+                self.assertIn("3 README(s)", result.stdout)
+
     def test_explicit_public_identity_exclusions_are_case_insensitive(self) -> None:
         with tempfile.TemporaryDirectory(
             prefix="project-steward-readme-public-identity-"

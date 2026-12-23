@@ -12,7 +12,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 按结果选路；同一请求中的独立结果分别建账：
 
 1. 历史对话、纠正、完整实施过程或目标 Skill 职能边界：对话学习与自我进化。
-2. 功能、重构、迁移、打包、签名或跨层改动开始前消除返工：改动前预防。
+2. 功能、重构、迁移、打包、签名或跨层改动开始前消除返工，或设计、验收供外部 Agent 使用的项目 CLI：改动前预防。
 3. 架构正确性、前后端边界、缺陷、半迁移、重复修补、真实链路失效，或内聚、耦合、重复、上帝模块检查：根因治理。
 4. 检查、接入或修复项目与外部工具、官方格式或协议的兼容关系：外部工具兼容性。
 5. 看懂仓库、目录或源码包的用途、架构和能力，或研究参考项目：项目研究与讲解。
@@ -84,7 +84,7 @@ description: "从项目过程与结果提炼治理方法并在明确要求时自
 - 运行中配置会重建共享服务、provider、存储根或组合图：`references/runtime-generation-governance.md`
 - 难复现、时序、并发、背压或昂贵完整链：`references/hard-to-reproduce-diagnostics.md`
 - IPC、MessagePort、worker 或线程消息的数据表示、传输、首条或终态投递、懒加载监听：`references/runtime-message-transport-governance.md`
-- 面向外部 Agent 新建项目 CLI：`references/agent-facing-cli-governance.md`；JSON 合同及解析、容量、原子分片、重放游标或歧义：`references/structured-data-boundary.md`
+- 新建、扩展、统一或验收面向外部 Agent 的项目 CLI 时读取 `references/agent-facing-cli-governance.md`。涉及 JSON 合同及解析、容量、原子分片、重放游标或歧义时读取 `references/structured-data-boundary.md`。
 - 模型参与任务判断、状态表达、运行时事件或结构化回复，需要核对消息来源、角色、路由、线请求与呈现职责：`references/model-mediated-operation-governance.md`
 - 源码一次性分叉、生态吸收，或持续同步上游且可能修改上游所有路径：`references/source-fork-and-ecosystem-adoption.md`；实际复制代码时同时读取 `references/license-governance.md`
 - 改动涉及产品界面时，把已确认的界面目标、保护关系和影响范围交给 `$ui-craft`；本路径继续负责项目级变更预防。
@@ -150,13 +150,13 @@ Windows 本地桌面应用或本地网页的双击启动入口读取 `references
 
 ## README 与主页
 
-读取 `references/readme-delivery.md`，建立覆盖 Git 边界、README 正文、视觉、多语言、许可证、Star History、Topics、About Description/Website、验证与停止位置的交付账本；只读停在账本，优化、重写或完整处理才实施。再读 `references/content-architecture.md`；完整优化或含 Logo、hero 时由 `references/visual-direction.md` 完成代码优先的正式身份源调查，再按需读 `references/project-native-hero.md` 和 `references/github-readme-canvas.md`。多语言、个人入口和仓库状态区由 `scripts/readme_header.py` 按 `assets/readme-profile/profile.json` 消费真实项目事实。公开 GitHub 仓库完整优化默认交付 Star History、Topics 与 About：Star History 读取 `references/github-star-history.md` 和 `references/repository-publication.md`，Topics 由 `scripts/github_topics.py` 写入回读，About 由 `scripts/github_about.py` 写入回读；除非用户退出或不适用，缺少任一真实消费者的成功结果都不能完成整项交付。按需选择：
+读取 `references/readme-delivery.md`，建立覆盖 Git 边界、README 正文、视觉、多语言、许可证、Star History、Topics、About Description/Website、验证与停止位置的交付账本；只读停在账本，优化、重写或完整处理才实施。再读 `references/content-architecture.md`，先完成用途、主要能力和首次使用，再选展示素材。完整优化或含 Logo、hero 时由 `references/visual-direction.md` 完成代码优先的正式身份源调查，再按需读 `references/project-native-hero.md` 和 `references/github-readme-canvas.md`。多语言、个人入口和仓库状态区由 `scripts/readme_header.py` 按 `assets/readme-profile/profile.json` 消费真实项目事实。公开 GitHub 仓库完整优化默认交付 Star History、Topics 与 About：Star History 读取 `references/github-star-history.md` 和 `references/repository-publication.md`，Topics 由 `scripts/github_topics.py` 写入回读，About 由 `scripts/github_about.py` 写入回读；除非用户退出或不适用，缺少任一真实消费者的成功结果都不能完成整项交付。同次新建公开仓库时，按交付账本在建仓和首推后接续检查。按需选择：
 
 - SVG 与混合视觉：`references/svg-production.md`、`references/hybrid-svg-production.md`
 - 动效：`references/motion-production.md`
 - 自托管 Star History 的专项诊断或接入：`references/github-star-history.md`；只问失效原因或现状时保持只读，实施时精确提交并推送调用仓库改动，手动派发工作流后立即停止；只有用户另行要求远端验收时才消费已经完成的 API、生成器、输出分支、raw SVG 和 README 链路
 
-README 不作为每项内部治理规则的第二份活动真源；自我进化只有改变公开身份、读者路径、主要入口或维护导航时才更新 README。完成后运行 `scripts/audit_readme.py`，并在实际渲染表面核对。
+README 不作为每项内部治理规则的第二份活动真源；自我进化只有改变公开身份、读者路径、主要入口或维护导航时才更新 README。提交前运行 `scripts/audit_readme.py`，适用 Star History 时必须启用 `--require-star-history`。结构检查与逐语言读者回述分别通过，远端消费按授权核对。
 
 ## 许可证治理
 

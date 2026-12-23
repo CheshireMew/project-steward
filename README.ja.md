@@ -142,10 +142,10 @@ npx skills add CheshireMew/project-steward
 python -m unittest discover -s tests -v
 ~~~
 
-この README を確認します。他の言語は各ページに記載されたコマンドを使います。
+このページと各言語版の Star History 設定を確認します。全体の確認には PyYAML が必要です。このページだけを確認する場合は `--require-star-history` を外してください。
 
 ~~~powershell
-python scripts/audit_readme.py README.ja.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language ja --project-name "Project Steward" --tagline "プロジェクトの調査・監査、手戻りの予防、根本原因の修正、開発と公開の管理を支援する Agent Skill。" --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md
+python scripts/audit_readme.py README.ja.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language ja --project-name "Project Steward" --tagline "プロジェクトの調査・監査、手戻りの予防、根本原因の修正、開発と公開の管理を支援する Agent Skill。" --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md --require-star-history
 ~~~
 
 ## Star History

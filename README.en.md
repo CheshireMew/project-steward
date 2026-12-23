@@ -142,10 +142,10 @@ Run all active tests:
 python -m unittest discover -s tests -v
 ~~~
 
-Check this README (use the command on each translated page for that language):
+Check this page and the Star History setup across translations. The full check requires PyYAML. Omit `--require-star-history` for a single-page check.
 
 ~~~powershell
-python scripts/audit_readme.py README.en.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language en --project-name "Project Steward" --tagline "An Agent Skill for project research and audits, preventing rework, fixing root causes, and governing development and publication." --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md
+python scripts/audit_readme.py README.en.md --header-profile assets/readme-profile/profile.json --repository CheshireMew/project-steward --language en --project-name "Project Steward" --tagline "An Agent Skill for project research and audits, preventing rework, fixing root causes, and governing development and publication." --identity-image assets/readme/hero.svg --identity-image-width 160 --branch main --navigation-target docs=SKILL.md --require-star-history
 ~~~
 
 ## Star History

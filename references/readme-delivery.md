@@ -45,14 +45,22 @@ README 不存在时选择新写；存在但读者路径、项目身份或公开�
 5. 正文和视觉概念只来自当前项目活动真源；判断 Logo 缺失前已经先调查代码、配置、正式资源声明与消费端。设计和写作不打开、查看、渲染、OCR、取色或分析任何图片，图片、链接和徽章只做结构、可达性与消费链校验。
 6. profile 适用时，配置的完整语言页和贡献指南已经交付，项目导航、个人入口和仓库状态通过正式生成器进入每份 README；文档、贡献和反馈分别抵达真实且职责不同的目标，单个项目专属入口不成立时不影响其它组。
 7. 许可证存在且范围准确；缺失时完成权利与采用目标判断，再按许可证方法要求取得具体方案确认并应用。
-8. 现有公开 GitHub 仓库的完整 README 优化默认包含 Star History；正式生产链已经生成输出并被 README 消费，而不是只写了一份 YAML 或示例链接。
+8. 现有公开 GitHub 仓库的完整 README 优化默认包含 Star History。同次首次公开发布也按下方流程准备，派发成功只证明已启动生成。
 9. 公开 GitHub 仓库的 Topics 已经从项目当前身份、主要用户结果和真实能力生成最终集合；获得远端发布权限时写入并回读，而不是复制另一个仓库的标签。
 10. 公开 GitHub 仓库的 About Description 已与 README 的一句公开定义一致；Website 只有存在合格正式入口时才写入，没有合格 Website 是一个成功的目标状态，应明确保持为空或退出旧链接。
-11. 本地审计、素材结构和远端消费者分别取得证据；已有远端且本次确认包含发布时，精确提交、推送并核对远端结果。
+11. 本地审计、素材结构和远端消费者分别取证。仅在相应结果获准时提交、推送、操作主页或验收远端。
 
 用户只指出正文不说人话、术语太多、顺序难懂或看不出用途时，只改变正文的写作与验收。已经纳入完整优化的语言页、贡献指南、个人入口、仓库状态、许可证、Star History、GitHub Topics 和 About Description/Website 继续作为同一个结果完成，除非用户明确退出其中某项；不能把对正文的纠正解释为把其它交付改成按需。
 
-仓库不是 GitHub 项目、为私有仓库或没有现有远端时，不生成伪造徽章、空链接或假远端结果，并把依赖公开 GitHub 的交付标为不适用。目标是现有公开 GitHub 仓库但缺少权限、Actions 不可用或推送失败时，该项是受阻而不是可省略；工作流已派发但远端消费者尚未成立时标为异步未验证并停止，不等待它改变状态。其余仍能独立成立的 README 结果继续完成。
+### 首次公开发布与完整优化
+
+先分别记下当前仓库状态和本次获准的最终状态。完整 README 优化与新建公开 GitHub 仓库、首推同时获准时，把公开主页各项记为待建仓核对。起步时没有远端不能关闭这些项。仅初始化、仅公开仓库或单独修改局部文案不会触发完整优化。
+
+1. **首次提交前**，按确认的所有者、仓库名和目标分支准备全部语言页、导航、徽章、许可证、Star History 图表引用及调用工作流。核对拟用的 Topics、About 和 Website。执行第 4 节的正文和结构检查。身份不明时保留待确认项，不填假地址。
+2. **建仓后、首推前**，按 `repository-publication-execution.md` 回读真实仓库身份、可见性、分支和写入条件，重新判定上述各项。身份冲突先停止受影响的发布。若调整了文件，重新核对受影响的语言页、工作流和实际提交。不得给空仓库编造 HEAD。
+3. **默认分支推送成功后**，新旧公开仓库共用第 6 节的收尾顺序。仅默认分支已收到本次提交，才能让远端工具消费它。单独的建仓、推送任务仍按原停止位置结束。
+
+最终目标为私有仓库、非 GitHub 项目或仅保留本地时，不新增公开展示要求。仅改本地时不触发远端动作。用户排除某一项只影响该项。已承诺的公开发布因权限、建仓、推送或 Actions 失败时记录受阻，保留仍能独立完成的结果。
 
 ## 3. 正文不再充当活动方法镜像
 
@@ -79,6 +87,8 @@ README 用 benchmark、成功率、节省量或效果结论影响采用判断时
 2. 完整优化或涉及 Logo、hero 时，先冻结“项目是唯一真源、图片内容全部排除”的输入边界，再由 `visual-direction.md` 完成代码优先的正式身份源调查；没有这份结论不得判断 Logo 缺失或开始新设计。需要表达性视觉时再读取 `project-native-hero.md` 和 `github-readme-canvas.md`，素材制作只消费已经冻结的身份源结论、项目语义与几何合同。
 3. 目标 owner 命中 `assets/readme-profile/profile.json` 时，由 `scripts/readme_header.py` 从项目名称、本地化一句公开定义、合格 Logo、真实语言文件、明确解析的项目导航目标、仓库身份和许可证文件生成完整首屏；不能临时改写内存中的 profile 绕过项目差异。
 4. `scripts/audit_readme.py` 检查本地图片引用、SVG 结构、header、正文密度、明确传入的公开身份排除项，以及 Star History 是否位于许可证和第三方致谢之前；宿主中立项目把 `content-architecture.md` 核定的每个排除项用 `--forbid-public-term` 传给全部活动语言，不能只检查默认语言。审计器不替代宿主依赖事实核对、远程端点或素材结构检查，也不授权打开图片。
+5. 适用 Star History 时，提交前必须在上述审计中带上 `--require-star-history --repository OWNER/REPO`。例如在目标仓库根运行 `python <Skill根>/scripts/audit_readme.py README.md --require-star-history --repository OWNER/REPO`。检查当前仓库的两种主题、默认图片、章节位置和调用工作流。工作流解析使用 PyYAML。带 profile 时按配置检查全部语言，禁止跳过缺失页。无 profile 时检查根目录常规语言页，非标准文件逐一传入。任何一页缺项或调用器无效都不能用普通审计的成功结果替代。
+6. 每种语言都按 `content-architecture.md` 做普通读者回述测试，再按“展示素材与写作依据分开”检查示例是否有助于理解功能。检查失败就改对应段落。结构脚本无法判断文字是否易懂。
 
 整页新写、重写或完整优化个人仓库时，同一 profile 中配置的语言属于同一个交付结果。缺少 `README.en.md`、`README.ja.md` 或其它配置语言时，它们是本次要创建的完整交付物，不是省略入口或判定 profile 不适用的依据。每份语言页来自同一公开事实、入口台账和章节职责，不能把默认语言完整交付、其它语言只放标题或自动跳转。同一份由项目事实生成的语言中性 hero 可以被多页引用；包含正文语言的 hero 必须分别交付并进行结构与消费链验证，不能通过查看图片来决定翻译或版式。
 
@@ -94,7 +104,7 @@ profile 的适用性只由目标 owner、目标项目的正式配置和用户明
 
 许可证存在时读取 `license-governance.md` 核对 SPDX、范围、第三方声明、README 摘要和 GitHub 识别；准确时保持现有许可证，不为了完成清单重复生成。许可证缺失、范围不明或需要重新授权时，先完成权利和目标方案，按许可证路径的确认边界实施。
 
-Star History 是现有公开 GitHub 仓库完整 README 优化的默认交付项，自动读取 `github-star-history.md` 和 `repository-publication.md`，不等待第二次专项请求。只有用户明确退出，或目标客观上不是 GitHub 仓库、不是公开仓库、没有现有远端时才不适用；权限、Actions 或推送失败只能标为受阻，不能静默省略。本地调用器、远端工作流、API 星标数、输出分支、亮暗 SVG、raw 地址和 README `picture` 是一个连续链，但普通实施在工作流派发成功后停止并把后续层标为异步未验证；只有用户另行要求远端验收时才读取已经完成的链路。零星标仓库可以生成真实的零基线，不能伪造曲线或用示例图冒充生产结果。
+Star History 是现有公开 GitHub 仓库完整 README 优化的默认交付项，自动读取 `github-star-history.md` 和 `repository-publication.md`，不等待第二次专项请求。只有用户明确退出或第 2 节判定最终目标不适用才能省略。权限、Actions 或推送失败只能标为受阻，不能静默省略。本地调用器、远端工作流、API 星标数、输出分支、亮暗 SVG、raw 地址和 README `picture` 是一个连续链，但普通实施在工作流派发成功后停止并把后续层标为异步未验证；只有用户另行要求远端验收时才读取已经完成的链路。零星标仓库可以生成真实的零基线，不能伪造曲线或用示例图冒充生产结果。
 
 README 包含 Star History 时，该章节必须位于许可证和第三方致谢章节之前；许可证与致谢可以合并或分开，但继续作为页面末尾的法律与来源边界。全部活动语言保持同一职责顺序。只有上段明确的不适用情形不生成章节；受阻时保留准确的未完成状态，不写空章节、示例图或必然失效的 raw 地址。
 
@@ -102,7 +112,7 @@ Topics 是公开 GitHub 仓库完整 README 优化的默认交付项。先从当
 
 只读审计先运行 `python scripts/github_topics.py inspect --repository OWNER/REPOSITORY`，报告当前集合、默认分支 HEAD、目标集合和逐项事实依据；用户明确要求只改本地时，在交付报告中保留拟写入集合但不改变远端。工具只拥有仓库身份、并发保护、GitHub API 替换、回读和首页可见性验证；它不从 README 热词、仓库名或流行集合猜 Topics。项目事实到最终集合的语义判断只由本节拥有，调用方必须把已经核定的完整集合逐项传入 `--topic`。
 
-用户要求优化、重写或完整处理 README，目标又是已有公开 GitHub 仓库且没有排除远端发布时，Topics 随同一完整交付自动写入，不再要求第二次专项确认。远端 README 身份提交完成后，先用 inspect 取得新鲜默认分支 HEAD，再运行 `python scripts/github_topics.py apply --repository OWNER/REPOSITORY --expected-head FULL_SHA --topic TOPIC ...`。apply 只在 HEAD、公开可见性和写入权限仍成立时通过 GitHub API 一次替换；随后重新读取仓库身份、HEAD 和准确 Topics，并从 GitHub 仓库主页 HTML 回读同一集合。只有命令成功返回 `api_verified`、`homepage_verified` 和 `verified` 均为 `true`，最终集合与逐项事实依据完整，才能关闭 Topics 交付项。不能用规则文字、测试中的预期集合、一次 PUT 成功或消费端手写结果代替该工具的真实输出。
+用户要求优化、重写或完整处理 README，第 2 节确认适用且允许远端发布时，Topics 随同一完整交付自动写入，不再要求第二次专项确认。远端 README 身份提交完成后，先用 inspect 取得新鲜默认分支 HEAD，再运行 `python scripts/github_topics.py apply --repository OWNER/REPOSITORY --expected-head FULL_SHA --topic TOPIC ...`。apply 只在 HEAD、公开可见性和写入权限仍成立时通过 GitHub API 一次替换；随后重新读取仓库身份、HEAD 和准确 Topics，并从 GitHub 仓库主页 HTML 回读同一集合。只有命令成功返回 `api_verified`、`homepage_verified` 和 `verified` 均为 `true`，最终集合与逐项事实依据完整，才能关闭 Topics 交付项。不能用规则文字、测试中的预期集合、一次 PUT 成功或消费端手写结果代替该工具的真实输出。
 
 仓库非公开、不是 GitHub 仓库、没有现有远端、缺少权限、远端发生并发变化，或者 API 与主页结果仍不一致时停在准确边界，其余 README 结果继续完成。Topics 工具失败后不得改用另一段临时 API 命令制造完成证据；先按它报告的身份、权限、并发、API 或主页层修复同一正式入口，再重新执行。
 
@@ -112,7 +122,7 @@ Website 候选只接受项目活动配置、正式项目导航、部署配置或
 
 只读审计先运行 `python scripts/github_about.py inspect --repository OWNER/REPOSITORY`，报告当前 Description、Website、默认分支 HEAD、写入能力、目标值及各自事实依据；Website 还要记录保留、写入或清空的决定，以及非空候选的上述资格证据。用户明确要求只改本地时，只在交付账本保留目标值，不改变远端。工具只拥有仓库身份、并发保护、GitHub API 原子更新、回读和仓库首页 About 可见性验证；语义取值和 Website 资格继续由本节拥有，脚本不得从 README 或网页正文自行猜测内容，也不会打开 Website 目标。
 
-用户要求优化、重写或完整处理 README，目标又是已有公开 GitHub 仓库且没有排除远端发布时，About 随同一完整交付自动写入。远端 README 身份完成后，先 inspect 取得新鲜默认分支 HEAD，再运行 `python scripts/github_about.py apply --repository OWNER/REPOSITORY --expected-head FULL_SHA --description "PUBLIC DEFINITION" --website URL`；没有合格 Website 时改用 `--clear-website`，调用方必须在二者之间明确选择。apply 只在 HEAD、公开可见性和写入权限仍成立时，通过同一次 GitHub API 请求提交 Description 与 Website；随后重新读取仓库身份、HEAD 和准确字段，并从 GitHub 仓库主页的 About 数据回读同一结果。只有 Description 的事实依据成立，Website 决定为合格非空入口或成功空值，并且命令返回的 `api_verified`、`github_page_verified` 和 `metadata_verified` 均为 `true`，才能关闭 About 交付项。非空值的 `website_destination_validation` 固定为 `caller_qualified_not_checked`，空值为 `not_applicable`；`github_page_verified` 只证明 GitHub 仓库页面显示了目标元数据，`metadata_verified` 只证明元数据事务完成，二者都不证明 Website 目标页面真实可用。不能用方法文字、一次 PATCH 成功、README 中相似句子或消费端手写结果代替正式工具输出。
+用户要求优化、重写或完整处理 README，第 2 节确认适用且允许远端发布时，About 随同一完整交付自动写入。远端 README 身份完成后，先 inspect 取得新鲜默认分支 HEAD，再运行 `python scripts/github_about.py apply --repository OWNER/REPOSITORY --expected-head FULL_SHA --description "PUBLIC DEFINITION" --website URL`；没有合格 Website 时改用 `--clear-website`，调用方必须在二者之间明确选择。apply 只在 HEAD、公开可见性和写入权限仍成立时，通过同一次 GitHub API 请求提交 Description 与 Website；随后重新读取仓库身份、HEAD 和准确字段，并从 GitHub 仓库主页的 About 数据回读同一结果。只有 Description 的事实依据成立，Website 决定为合格非空入口或成功空值，并且命令返回的 `api_verified`、`github_page_verified` 和 `metadata_verified` 均为 `true`，才能关闭 About 交付项。非空值的 `website_destination_validation` 固定为 `caller_qualified_not_checked`，空值为 `not_applicable`；`github_page_verified` 只证明 GitHub 仓库页面显示了目标元数据，`metadata_verified` 只证明元数据事务完成，二者都不证明 Website 目标页面真实可用。不能用方法文字、一次 PATCH 成功、README 中相似句子或消费端手写结果代替正式工具输出。
 
 仓库非公开、不是 GitHub 仓库、没有现有远端、缺少权限、远端发生并发变化，或者 API 与仓库首页仍不一致时停在准确边界，其余 README 结果继续完成。About 工具失败后不得改用临时 `gh api` 或网页点击制造完成证据；先修复同一正式入口报告的身份、权限、并发、API 或页面层再重试。没有 Website 不会让 Description 或整个 About 交付变成不适用，也不构成受阻。Release、CI、下载、Discussions 或贡献徽章只有对应生产者和点击目标真实存在、且会改变采用判断时才建议或加入。
 
@@ -124,21 +134,26 @@ Website 候选只接受项目活动配置、正式项目导航、部署配置或
 | --- | --- |
 | 仓库准备 | 准确 Git 根、状态、分支、远端与默认分支 |
 | 公开安装入口 | 正式分发渠道的只读发现结果、全部活动语言 README 中一致的代码块；获得安装授权时再增加隔离环境的实际安装结果 |
-| 正文 | 公开读者合同、主要入口、删除测试、正文密度检查；宿主中立时增加全部活动语言的公开身份排除审计 |
+| 正文 | 每种语言都能从正文复述用途、任务、首次操作和可得结果。另查段落必要性、密度和适用的公开身份排除项 |
 | 视觉 | 项目事实、语义概念、几何合同、素材源码结构、README 引用和远端消费的是同一候选；明确记录未进行人工画面判断 |
 | 多语言 | 每个真实文件的完整章节、互链与正式 header 校验 |
 | 项目导航 | 文档、贡献和反馈各自的真实目标、职责与可达结果 |
 | 许可证 | 正式文本、范围说明、README 链接与 GitHub 识别 |
-| Star History | 实施任务证明提交、推送与工作流派发；独立远端验收才证明 API 数量、输出分支、两个 raw SVG 和 README 消费 |
+| Star History | 全部语言的严格检查、调用工作流、提交、推送和派发回执。独立远端验收才证明 API 数量、输出分支、两个 raw SVG 和 README 消费 |
 | GitHub Topics | 项目事实到最终集合的逐项对应、`scripts/github_topics.py apply` 的成功 JSON、GitHub API 准确回读、同一默认分支 HEAD 与仓库首页可见结果 |
 | About Description 与可选 Website | Description 的项目事实；Website 的保留 / 写入 / 清空决定，非空候选的真实用户页面资格或空值成功状态；`scripts/github_about.py apply` 的成功 JSON、同一默认分支 HEAD、GitHub API 准确回读和仓库首页 About 可见结果 |
-| 发布 | 获准提交树、推送结果、远端 HEAD 与关键 blob |
+| 发布 | 获准提交树与推送结果。用户另行要求远端验收时，核对远端 HEAD、提交树和关键文件内容 |
 
 视觉验收不得打开、查看、截图或渲染最终候选。SVG 通过 XML、`viewBox`、无障碍说明、元素与引用安全、几何边界和源码合同检查；栅格素材只检查格式、尺寸、内容身份和引用链。远程图片与徽章只核对 HTTP 状态、内容类型和内容身份，GitHub 首页只核对最终页面引用的是准备发布的同一文件。结构与消费链通过不能写成美观、清晰、对比度合格或主题适配；报告必须明确没有进行人工画面判断。
 
 README、许可证和纯仓库元数据不触发无关产品端到端测试。路由、脚本或公共测试合同发生变化时先运行目标测试；跨越多个活动消费者或目标测试暴露系统性影响时运行完整回归。关键测试先通过正式收集入口确认身份唯一。
 
-发布消费 `repository-publication.md`。只暂存本次确认的依赖闭包；推送前重新读取远端分支，推送成功后停止。Star History 需要远端工作流时，实施任务在派发后停止，把远端图表和 README 消费留给用户明确启动的后续验收。Topics 与 About 在推送前分别通过 `scripts/github_topics.py apply` 和 `scripts/github_about.py apply` 写入时，工具返回的 HEAD、API 字段和首页结果进入交付账本；GitHub 首页刷新不保持任务等待。创建远端、改变可见性、强制推送、删除和来源不明的工作树变化不随 README 优化自动获得授权。
+发布消费 `repository-publication.md`。只暂存本次确认的依赖闭包。推送前重新读取远端分支。仅推送时，到此停止。另有完整公开主页交付时依序执行以下步骤。
+
+1. 按第 5 节用 Topics、About 的正式工具分别 inspect，确认默认分支 HEAD 等于本次推送的提交。逐项 apply 并核对回读结果，含 Website 的明确决定。发生并发变更时停止依赖该提交的动作。
+2. 最后按 `github-star-history.md` 派发一次调用工作流。独立的元数据失败不掩盖其它结果。记录派发回执后立即停止，图表生成与展示标为异步未验证。远端验收须另获明确要求。
+
+创建远端、改变可见性、强制推送、删除和来源不明的工作树变化不随 README 优化自动获得授权。
 
 ## 7. 交付报告
 

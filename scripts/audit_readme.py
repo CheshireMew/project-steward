@@ -11,12 +11,14 @@ import argparse
 import re
 import sys
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
 
 from readme_header import (
     HeaderProfileError,
     load_profile,
     parse_navigation_targets,
+    parse_repository,
     verify_readme_header,
 )
 
@@ -26,7 +28,7 @@ HTML_IMAGE = re.compile(r"<img\b[^>]*\bsrc=[\"']([^\"']+)[\"'][^>]*>", re.I)
 HTML_ALT = re.compile(r"\balt=[\"']([^\"']*)[\"']", re.I)
 UNSAFE_SVG_TAGS = {"script", "foreignObject"}
 SCOPE_MESSAGE = (
-    "Scope: structural and prose-density checks, plus explicit public-term "
+    "Scope: structural and prose-density checks, plus Star History and public-term "
     "checks when supplied; source currency, factual accuracy, "
     "remote endpoint availability, visual relevance, and rendered quality "
     "are not evaluated."
@@ -37,7 +39,7 @@ STRUCTURAL_BLOCK = re.compile(
 MARKDOWN_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 STAR_HISTORY_HEADING = re.compile(r"\bstar\s+history\b", re.I)
 LEGAL_HEADING = re.compile(
-    r"(?:licen[cs](?:e|ing)|许可证|授[權权]|ライセンス|"
+    r"(?:licen[cs](?:e|ing)|许可|許可證|授[權权]|ライセンス|"
     r"third[\s-]*party|acknowledg|attribution|credits?|notices?|"
     r"第三方|第三者|致谢|謝辞)",
     re.I,
@@ -155,17 +157,38 @@ def audit_prose_density(
     return prose_count, issues
 
 
+def visible_lines(text: str) -> list[str]:
+    """Skip fenced examples and HTML comments while preserving source line numbers."""
+    lines = []
+    fence = ""
+    in_comment = False
+    for line in text.splitlines():
+        lines.append("")
+        if fence:
+            if line.strip().startswith(fence) and not line.strip().strip(fence[0]):
+                fence = ""
+            continue
+        opening = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if opening and not in_comment:
+            fence = opening.group(1)
+            continue
+        while line:
+            if in_comment:
+                _, end, line = line.partition("-->")
+                in_comment = not end
+            else:
+                segment, start, line = line.partition("<!--")
+                lines[-1] += segment
+                in_comment = bool(start)
+    return lines
+
+
 def markdown_headings(text: str) -> list[tuple[int, int, str]]:
     headings: list[tuple[int, int, str]] = []
-    in_fence = False
-    for line_number, line in enumerate(text.splitlines(), start=1):
-        stripped = line.strip()
-        if stripped.startswith(("```", "~~~")):
-            in_fence = not in_fence
+    for line_number, line in enumerate(visible_lines(text), start=1):
+        if line.startswith(("    ", "\t")):
             continue
-        if in_fence:
-            continue
-        match = MARKDOWN_HEADING.match(stripped)
+        match = MARKDOWN_HEADING.match(line.strip())
         if match:
             headings.append((line_number, len(match.group(1)), match.group(2)))
     return headings
@@ -195,6 +218,142 @@ def audit_terminal_section_order(text: str) -> list[str]:
         "acknowledgements: Star History is at line {} and the first legal "
         "section is at line {}".format(first_star[0], first_legal[0])
     ]
+
+
+class ChartMarkup(HTMLParser):
+    """Collect actual picture elements, without merging sources across images."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.pictures: list[list[tuple[str, dict]]] = []
+        self.current: list[tuple[str, dict]] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        if tag == "picture":
+            self.current = []
+        elif self.current is not None and tag in {"img", "source"}:
+            self.current.append((tag, dict(attrs)))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "picture" and self.current is not None:
+            self.pictures.append(self.current)
+            self.current = None
+
+
+def audit_chart(text: str, repository: str) -> list[str]:
+    lines = visible_lines(text)
+    headings = markdown_headings(text)
+    sections = [(n, level) for n, level, title in headings if STAR_HISTORY_HEADING.search(title)]
+    if len(sections) != 1:
+        return ["expected one Star History section, found {}".format(len(sections))]
+    start, level = sections[0]
+    end = next((n - 1 for n, depth, _ in headings if n > start and depth <= level), len(lines))
+    markup = ChartMarkup()
+    body = "\n".join(lines[start:end])
+    # Do not accept a picture shown as example code in place of the chart.
+    body = re.sub(r"<(pre|code)\b[^>]*>.*?</\1\s*>", "", body, flags=re.I | re.S)
+    body = re.sub(r"`+[^`]*`+", "", body)
+    body = re.sub(r"^(?: {4}|\t).*?(?=<picture\b).*?$", "", body, flags=re.M | re.I)
+    markup.feed(body)
+    markup.close()
+    if len(markup.pictures) != 1:
+        return ["Star History needs one visible <picture> in its own section"]
+    tags = markup.pictures[0]
+    if [tag for tag, _ in tags] != ["source", "source", "img"]:
+        return ["Star History needs dark and light <source> tags followed by a fallback <img>"]
+    base = f"https://raw.githubusercontent.com/{repository}/star-history/"
+    light = base + "star-history.svg"
+    expected = {"dark": base + "star-history-dark.svg", "light": light}
+    issues = []
+    for theme, url in expected.items():
+        media = rf"\(\s*prefers-color-scheme\s*:\s*{theme}\s*\)"
+        matches = [a for _, a in tags[:2] if re.fullmatch(media, (a.get("media") or "").strip(), re.I)]
+        if len(matches) != 1 or matches[0].get("srcset") != url:
+            issues.append(f"Star History {theme} source must use {url}")
+    image = tags[-1][1]
+    if image.get("src") != light or "srcset" in image or not (image.get("alt") or "").strip():
+        issues.append(f"Star History fallback needs alt text and src={light}")
+    return issues
+
+
+def audit_caller(root: Path, repository: str) -> list[str]:
+    """Inspect the dedicated caller locally. This does not execute a workflow."""
+    owner = "CheshireMew/project-steward"
+    local = repository.casefold() == owner.casefold()
+    caller = "update-star-history.yml" if local else "star-history.yml"
+    path = root / ".github" / "workflows" / caller
+    reusable = ".github/workflows/star-history.yml"
+    expected = f"./{reusable}" if local else f"{owner}/{reusable}@main"
+    if not path.is_file():
+        return [f"missing Star History workflow: {path}"]
+    if local and not (root / reusable).is_file():
+        return [f"missing reusable workflow: {reusable}"]
+    try:
+        import yaml
+    except ImportError:
+        return ["Star History workflow validation requires PyYAML in this Python environment"]
+
+    # Preserve the literal key 'on' and reject ambiguous duplicate mappings.
+    class WorkflowLoader(yaml.BaseLoader):
+        def construct_mapping(self, node, deep=False):
+            values = super().construct_mapping(node, deep=deep)
+            if len(values) != len(node.value):
+                raise yaml.YAMLError("duplicate workflow key")
+            return values
+
+    try:
+        data = yaml.load(path.read_text(encoding="utf-8"), Loader=WorkflowLoader)
+    except (OSError, ValueError, yaml.YAMLError):
+        return [f"invalid Star History workflow YAML: {path}"]
+    if not isinstance(data, dict):
+        return [f"expected a workflow mapping: {path}"]
+    events = data.get("on")
+    if not isinstance(events, dict) or set(events) != {"schedule", "workflow_dispatch"}:
+        return [f"{caller}: expected only schedule and workflow_dispatch triggers"]
+    schedule = events["schedule"]
+    if not isinstance(schedule, list) or not schedule or not all(
+        isinstance(entry, dict) and isinstance(entry.get("cron"), str)
+        and len(entry["cron"].split()) == 5 for entry in schedule
+    ):
+        return [f"{caller}: missing or malformed cron schedule"]
+    if events["workflow_dispatch"] not in ("", {}):
+        return [f"{caller}: expected workflow_dispatch without inputs"]
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict) or len(jobs) != 1:
+        return [f"{caller}: expected a single Star History job"]
+    job = next(iter(jobs.values()))
+    if not isinstance(job, dict) or job.get("uses") != expected:
+        return [f"{caller}: expected a job using {expected}"]
+    if set(job) - {"name", "uses", "permissions"}:
+        return [f"{caller}: expected an unconditional caller with default chart outputs"]
+    permissions = data.get("permissions")
+    if permissions != {"contents": "write"} or job.get("permissions", permissions) != permissions:
+        return [f"{caller}: expected contents: write permissions only"]
+    return []
+
+
+def audit_star_history(readme: Path, repository: str, profile: dict | None) -> list[str]:
+    root = readme.parent
+    pages = {readme}
+    if profile:
+        pages.update(root / lang["path"] for lang in profile["languages"])
+    else:
+        pages.add(root / "README.md")
+        pages.update(
+            p for p in root.glob("README.*.md")
+            if re.fullmatch(r"README\.[a-z]{2}(?:[-_][a-z0-9]+)*\.md", p.name, re.I)
+        )
+    issues = audit_caller(root, repository)
+    for page in sorted(pages):
+        try:
+            text = page.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            issues.append(f"missing or unreadable language README: {page}")
+            continue
+        errors = audit_terminal_section_order(text) + audit_chart(text, repository)
+        issues.extend(f"{page.name}: {message}" for message in errors)
+    print(f"Star History: {repository}, local workflow and {len(pages)} README(s) checked")
+    return issues
 
 
 def audit_forbidden_public_terms(text: str, terms: list[str]) -> list[str]:
@@ -228,6 +387,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("readme", type=Path)
     parser.add_argument("--header-profile", type=Path)
     parser.add_argument("--repository", help="OWNER/REPOSITORY")
+    parser.add_argument(
+        "--require-star-history",
+        action="store_true",
+        help="check the public repository's chart in all language pages and its caller workflow",
+    )
     parser.add_argument("--language", help="current README language code")
     parser.add_argument("--project-name")
     parser.add_argument("--tagline")
@@ -262,6 +426,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: README not found: {readme}")
         return 2
 
+    if args.require_star_history:
+        if not args.repository or args.allow_missing_languages:
+            print("ERROR: --require-star-history requires --repository and all languages", file=sys.stderr)
+            return 2
+        try:
+            parse_repository(args.repository)
+        except HeaderProfileError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
     if args.header_profile and (
         not args.repository
         or not args.language
@@ -276,7 +449,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
     if not args.header_profile and (
-        args.repository
+        (args.repository and not args.require_star_history)
         or args.language
         or args.project_name
         or args.tagline
@@ -309,7 +482,8 @@ def main(argv: list[str] | None = None) -> int:
     sources.extend(HTML_IMAGE.findall(text))
 
     warnings: list[str] = []
-    warnings.extend(audit_terminal_section_order(text))
+    if not args.require_star_history:
+        warnings.extend(audit_terminal_section_order(text))
     warnings.extend(
         audit_forbidden_public_terms(text, args.forbid_public_term)
     )
@@ -340,6 +514,7 @@ def main(argv: list[str] | None = None) -> int:
             for issue in audit_svg(target):
                 warnings.append(f"{src}: {issue}")
 
+    profile = None
     header_checked = False
     if args.header_profile:
         header_checked = True
@@ -363,10 +538,15 @@ def main(argv: list[str] | None = None) -> int:
         except HeaderProfileError as exc:
             warnings.append(f"managed README header: {exc}")
 
+    if args.require_star_history:
+        warnings.extend(audit_star_history(readme, args.repository, profile))
+
     print(f"README: {readme}")
     print(f"Local images checked: {checked}")
     print(f"Prose blocks checked: {prose_checked}")
     print(f"Managed header checked: {'yes' if header_checked else 'no'}")
+    if not args.require_star_history:
+        print("Star History presence and workflow not checked (use --require-star-history)")
     print(
         "Forbidden public terms checked: {}".format(
             len({term.strip().casefold() for term in args.forbid_public_term})
