@@ -16,13 +16,16 @@ CACHE = REFERENCES / "cache-media-and-network-performance.md"
 class HistoricalDataGovernanceTests(unittest.TestCase):
     def test_history_topics_have_one_owner_and_reachable_parents(self) -> None:
         cases = (
+            (DATA, "## 2. 时间在进入权威边界前保留语义", "### 时间筛选从输入核对到命中记录"),
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 历史的形成方式与有效起点"),
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 字段完整性逐记录传递"),
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 历史时间范围与分页端点"),
             (DATA, "## 2. 时间在进入权威边界前保留语义", "### 有效条数与连续进度"),
             (DATA, "## 3. 历史恢复与实时动作使用不同消费资格", "### 缓存键稳定时仍按结果判定复用资格"),
             (DATA, "## 4. 展示快照不能替代业务就绪", "### 多条件筛选的缺失值"),
+            (DATA, "## 4. 展示快照不能替代业务就绪", "### 单字段解析失败的影响范围"),
             (DATA, "## 4. 展示快照不能替代业务就绪", "### 跨入口追踪权威来源"),
+            (DATA, "## 5. 时间窗口不能用记录数量代替", "### 辅助历史按实际用途保留"),
             (DATA, "## 5. 时间窗口不能用记录数量代替", "### 独立进度与共同截止"),
             (DATA, "## 5. 时间窗口不能用记录数量代替", "### 各来源进度与汇总状态"),
             (DATA, "## 5. 时间窗口不能用记录数量代替", "### 派生序列与实际显示位置"),
@@ -38,6 +41,36 @@ class HistoricalDataGovernanceTests(unittest.TestCase):
         for heading in ("## 改动前预防", "## 根因治理"):
             self.assertEqual(method_references(section(ROOT / "SKILL.md", heading)).count(
                 "references/data-consumption-contracts.md"), 1)
+
+    def test_architecture_review_reaches_time_field_and_retention_boundaries(self) -> None:
+        matrix = section(REFERENCES / "project-audit.md", "### 运行时边界按实际表面加载")
+        rows = [line for line in matrix.splitlines() if DATA.name in method_references(line)]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(method_references(rows[0]), [DATA.name])
+        surface = rows[0].split("|")[1]
+        cases = (
+            ("时间筛选", "时间筛选从输入核对到命中记录",
+             ("固定业务时区", "用户本地时间", "带偏移的绝对时刻", "按约定时区解释"),
+             ("两个不同时区", "相同查询区间", "各自时区独立计算预期",
+              "实际请求", "服务端绑定的上下界", "最终返回的记录身份", "端点开闭")),
+            ("字段解析", "单字段解析失败的影响范围",
+             ("整条记录的准入条件", "独立判断继续执行", "未知或拒绝", "存储故障"),
+             ("只改变一个字段", "真实解析失败", "实际写入", "依赖分支没有误执行",
+              "修正字段", "按原约定拒绝")),
+            ("辅助历史", "辅助历史按实际用途保留",
+             ("关闭主归档", "合并各项依赖", "首次出现顺序", "不自行设期限或删除数据"),
+             ("存量和持续新增", "裁剪前后", "保留规模", "原始位置与更新时间",
+              "升级迁移和日常维护")),
+        )
+        for trigger, heading, decisions, evidence in cases:
+            with self.subTest(trigger=trigger):
+                self.assertIn(trigger, surface)
+                body = section(DATA, "### " + heading).partition("\n")[2].strip()
+                contract, _, verification = body.partition("\n\n")
+                for clause in decisions:
+                    self.assertIn(clause, contract)
+                for clause in evidence:
+                    self.assertIn(clause, verification)
 
     def test_audit_rows_bind_boundaries_to_evidence_and_existing_owners(self) -> None:
         checklist = section(AUDIT, "### 外部数据的能力与结果覆盖")

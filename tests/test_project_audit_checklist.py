@@ -239,6 +239,12 @@ class ProjectAuditChecklistTests(unittest.TestCase):
             (PREVENTION, "## 1. 先写行为差异", "### 周期计算先明确业务日历"),
             (DELIVERY, "## 2. 找到真实边界", "### 关联数据合并先确定身份映射"),
             (DURABLE, "### 有界批次必须证明积压能够排空", "#### 通知扫描、投递与业务确认"),
+            (DURABLE, "## 1. 先定义操作接受点", "### 批量回执与结果查询"),
+            (DURABLE, "## 2. 身份、命名空间和输出分配", "### 同一对象的新一轮业务"),
+            (DURABLE, "## 3. 物理事实先于账本声明", "### 多步外部操作与补偿"),
+            (VERIFICATION, "## 9. 业务轮次、分步执行与批量结果", "### 同一对象再次发起"),
+            (VERIFICATION, "## 9. 业务轮次、分步执行与批量结果", "### 逐步改变外部执行条件"),
+            (VERIFICATION, "## 9. 业务轮次、分步执行与批量结果", "### 从批量受理追到最后一项"),
         )
         sources = {path: path.read_text(encoding="utf-8").splitlines()
                    for path in (SKILL_ROOT / "references").glob("*.md")}
@@ -269,6 +275,56 @@ class ProjectAuditChecklistTests(unittest.TestCase):
         self.assertIn(evidence_heading,
                       section(VERIFICATION, "# 持久操作的真实验收").splitlines())
         self.assertTrue(section(VERIFICATION, evidence_heading).partition("\n")[2].strip())
+
+    def test_resumed_architecture_review_uses_scope_and_evidence_before_dispatch(self) -> None:
+        root = section(SKILL_ROOT / "SKILL.md", "## 根因治理")
+        routes = [line for line in root.splitlines() if "审计架构链" in line]
+        self.assertEqual(len(routes), 1)
+        self.assertEqual(method_references(routes[0]), ["references/" + AUDIT.name])
+        chain = section(AUDIT, "## 5. 审计架构链")
+        common, sep, _ = chain.partition("### 运行时边界按实际表面加载")
+        self.assertTrue(sep)
+        for rule in ("业务轮次、等待期间的变更和恢复顺序", "只选能改变结果的条件",
+                     "不应受影响的对照", "只读审计不触发写入", "未执行的交错列为待验证"):
+            self.assertIn(rule, common)
+        resume = next(line for line in common.splitlines() if line.startswith("中断后续查"))
+        for check in ("原范围、当前版本和逐条证据", "遗漏入口", "仅有静态证据",
+                      "修复影响的相邻路径", "复用有效证据", "重查因变更失效的结论",
+                      "影响、复现条件和仍缺的证据"):
+            self.assertIn(check, resume)
+
+    def test_architecture_review_pairs_durable_decisions_with_real_observations(self) -> None:
+        matrix = section(AUDIT, "### 运行时边界按实际表面加载")
+        rows = [line for line in matrix.splitlines() if DURABLE.name in method_references(line)]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(method_references(rows[0]), [DURABLE.name])
+        entry = section(DURABLE, "## 6. 验收入口")
+        self.assertEqual(method_references(entry), [VERIFICATION.name])
+        cases = (
+            ("新一轮业务", "同一对象的新一轮业务", "同一对象再次发起",
+             ("原请求重放、同轮重试", "隔离任务去重", "保留跨轮限制", "本轮可推进的任务"),
+             ("成功、失败和取消", "同一对象和相同参数", "交错释放旧回调",
+              "不得创建新轮次", "缺少本轮任务", "不得因此重复执行")),
+            ("多步外部操作", "多步外部操作与补偿", "逐步改变外部执行条件",
+             ("最后一次等待后", "启停、授权和目标归属", "自身操作引发的事件",
+              "只影响本次结果的补偿", "保持未决"),
+             ("最后一次外部读取", "失效步骤未发出", "资格不变的成功对照",
+              "先让前一步实际生效", "新决定未被旧补偿撤销", "不能靠重发")),
+            ("批量回执", "批量回执与结果查询", "从批量受理追到最后一项",
+             ("实际受理集合", "持续查询的总请求量", "保留原回执", "未确认项保持未知"),
+             ("提交次数及各轮查询次数", "限流或缺页", "提交次数不增加",
+              "按子项身份核对", "查询失败不能计入业务失败", "不能虚构已受理批次")),
+        )
+        for trigger, rule, check, decisions, observations in cases:
+            with self.subTest(trigger=trigger):
+                surface, question = rows[0].split("|")[1:3]
+                self.assertIn(trigger, surface + question)
+                method = section(DURABLE, "### " + rule)
+                evidence = section(VERIFICATION, "### " + check)
+                for clause in decisions:
+                    self.assertIn(clause, method)
+                for clause in observations:
+                    self.assertIn(clause, evidence)
 
     def test_runtime_audit_routes_receipt_state_and_global_refresh_gaps(self) -> None:
         matrix = section(AUDIT, "### 运行时边界按实际表面加载")
