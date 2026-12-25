@@ -110,6 +110,68 @@ class ExecutionBoundaryGovernanceTests(unittest.TestCase):
         self.assertIn("不能把准备新增测试写成已经取得失败证据", section)
         self.assertIn("使用同一发现 ID 和复现身份取得新结果", section)
 
+    def test_prewrite_evidence_distinguishes_structure_from_behavior(self) -> None:
+        gate = REMEDIATION_TEXT.split("### 首次生产写入前固定失败证据", 1)[1].split(
+            "按层验证：", 1
+        )[0]
+        structural, functional = gate.split("**结构缺陷**", 1)[1].split("**功能缺陷**")
+        for term in ("约束及其依据", "实际依赖边", "职责冲突", "允许的例外",
+                     "无需制造功能故障", "合并建议只算候选"):
+            self.assertIn(term, structural)
+        for term in ("预期与实际差异", "正式生产者与边界", "分别记录结构退出与行为纠正条件",
+                     "原本正确的行为保持", "尚未取得可证伪的失败结果时停在诊断"):
+            self.assertIn(term, functional)
+
+    def test_migration_probe_and_timeout_checks_reach_existing_methods(self) -> None:
+        refs = {p.name: p.read_text(encoding="utf-8")
+                for p in (SKILL_ROOT / "references").glob("*.md")}
+        owner = "root-cause-verification-and-closure.md"
+        closure = refs[owner]
+        evidence, recovery = closure.split("## 8. 证据驱动的连续收口")
+        before_suite = evidence.split("### 候选冻结前完成结项预检", 1)[0]
+        recovery = recovery.split("## 9. 完成项目结果", 1)[0]
+        for parent, heading, links in (
+            (before_suite, "### 迁移后先验证直接消费者", (
+                ("change-prevention.md", "批量改写先按语义角色分类"),
+                ("change-prevention-verification.md", "迁移先预检，再进入昂贵全量回归"),
+                ("ci-execution-governance.md", "昂贵验证器先证明自己的适用合同"),
+            )),
+            (recovery, "### 功能等待与性能要求", (
+                ("user-environment-governance.md", "长时间任务、超时与停止条件"),
+                ("ci-execution-governance.md", "失败后只重跑有证据的范围"),
+            )),
+        ):
+            with self.subTest(heading=heading):
+                self.assertEqual([name for name, body in refs.items()
+                                  if heading in body.splitlines()], [owner])
+                self.assertEqual(parent.splitlines().count(heading), 1)
+                method = parent.split(heading, 1)[1].split("\n### ", 1)[0]
+                for target, title in links:
+                    self.assertIn(f"`{target}` 的“{title}”", method)
+                    headings = [line for line in refs[target].splitlines()
+                                if line.startswith("##") and line.endswith(" " + title)]
+                    self.assertEqual(len(headings), 1, (target, title))
+
+    def test_migration_preflight_reaches_the_first_use_and_attributes_failure(self) -> None:
+        probe = REMEDIATION_TEXT.split("### 迁移后先验证直接消费者", 1)[1].split("\n### ", 1)[0]
+        for term in ("首次昂贵回归前", "首次使用迁入依赖", "替换目标、字符串绑定",
+                     "运行时生成的子脚本", "确认命中预定操作", "目标行为仍未验证",
+                     "正式入口缺少运行依赖则追查产品链"):
+            self.assertIn(term, probe)
+
+    def test_wait_limit_does_not_override_a_performance_requirement(self) -> None:
+        recovery = REMEDIATION_TEXT.split("## 8. 证据驱动的连续收口", 1)[1].split(
+            "## 9. 完成项目结果", 1
+        )[0]
+        trigger, check = recovery.split("### 功能等待与性能要求")
+        self.assertIn("遇到测试超时", trigger)
+        evidence, limit = check.split("产品有明确性能要求时")
+        for term in ("同一操作身份", "阶段耗时与进展", "实际结果和清理状态", "不重复提交"):
+            self.assertIn(term, evidence)
+        for term in ("迟到成功仍记为超时", "正常执行路径与驱动等待不相容",
+                     "保持等待有界", "保留成功、失败及实际结果断言", "原因未知时不延长等待"):
+            self.assertIn(term, limit)
+
     def test_acceptance_contracts_have_one_owner_and_both_entry_routes(self) -> None:
         owner_name = "change-prevention-verification.md"
         owner = (SKILL_ROOT / "references" / owner_name).read_text(encoding="utf-8")

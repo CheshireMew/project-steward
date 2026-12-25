@@ -47,11 +47,15 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
         rows = [line.strip("|").split("|") for line in plan.splitlines() if line.startswith("| ")]
         for trigger, topic, evidence in (
             ("多处决定同一规则", "同一规则在不同入口的行为对照", "首次分歧"),
+            ("同一结果先后被计算或写入", "覆盖前的实际用途", "覆盖前的用途"),
+            ("多条流程交付同类结果", "共同步骤与提交范围", "实际提交与回滚范围"),
             ("同一记录合并新信息后可能触发动作", "记录变化与业务决定", "记录变化与新增动作"),
             ("多个入口共用查询", "查询范围的交集与差集", "查询命中与排除"),
             ("拆分后新增实例属性或委托成员", "装配后的成员解析", "装配后的调用目标"),
             ("移动协作者", "协作者的绑定时机", "实际接收者"),
             ("拆分界面组件或统一控件配置来源", "组件挂载与配置消费", "控件交互与实际提交"),
+            ("默认值或继承值可经编辑入口保存", "原样保存前后的有效结果", "原样保存后的来源与输出"),
+            ("配置或数据源切换后复用进程内状态", "隐式依赖保留资源来源", "同一进程内的派生值"),
             ("合并在途工作", "共享任务与订阅的同键交接", "同键交接和关闭结果"),
         ):
             heading = "### " + topic
@@ -62,6 +66,32 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
                 self.assertEqual([name for name, lines in methods.items() if heading in lines],
                                  [VERIFICATION_NAME])
                 self.assertIn(evidence, output)
+
+    def test_overwritten_results_require_path_and_effect_evidence(self) -> None:
+        body = section(VERIFICATION, "### 覆盖前的实际用途").split("\n### ", 1)[0]
+        analysis, exit_check = body.split("获准移除后")
+        self.assert_details(analysis,
+            "最终消费者", "各可达分支", "覆盖前的读取者", "失败回退或独立输出",
+            "首次读取前被替换", "没有必须保留的副作用或错误检查")
+        self.assert_details(exit_check, "同一输入经正式入口", "输出、错误和副作用",
+                            "旧计算已经退出", "不能单独证明前值无用")
+
+    def test_shared_delivery_preserves_entry_specific_commit_and_recovery(self) -> None:
+        body = section(VERIFICATION, "### 共同步骤与提交范围").split("\n### ", 1)[0]
+        policy, recovery = body.split("存在部分切换风险时")
+        self.assert_details(policy, "固定清单和动态枚举", "提交条件和失败语义",
+                            "独立提交责任", "分别从受影响入口核对成功后的实际集合")
+        self.assert_details(recovery, "已切换一项", "触发失败", "原有目标和本次新增目标",
+                            "漏恢复或越界回滚", "只有纯转换时不引入事务")
+
+    def test_settings_round_trip_distinguishes_inheritance_from_equal_values(self) -> None:
+        body = section(VERIFICATION, "### 原样保存前后的有效结果").split("\n### ", 1)[0]
+        save, inheritance = body.split("若承诺保留继承")
+        self.assert_details(save, "显式值恰好等于当前默认值", "保存前的实际结果", "不做修改直接保存",
+                            "从持久状态重开", "字段来源", "顺序及下游派生结果",
+                            "与选项展示顺序不同", "原样保存被禁用时核对无写入")
+        self.assert_details(inheritance, "改变上游默认值", "继承项跟随、显式项保持",
+                            "没有保存路径时不做此项验证")
 
     def test_record_merge_checks_decisions_even_when_the_flag_is_unchanged(self) -> None:
         body = section(VERIFICATION, "### 记录变化与业务决定").split("\n### ", 1)[0]
@@ -167,6 +197,9 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
             "缺失绑定按既定合同明确失败或使用有来源的合法默认",
             "交错或解除绑定后不串用资源", "不据此新增项目未承诺的入口")
         self.assertIn("### 资源复用保留唯一生命周期所有者", VERIFICATION)
+        self.assert_details(verification, "模块初始化时读取的值", "下层缓存",
+                            "同一进程内先读一次", "只改变一个实际依赖", "保留对象标识",
+                            "下游派生值", "既有固定快照保持原值", "不要求增加热更新")
         owners = [path.name for path in REFERENCES.glob("*.md")
                   if heading in path.read_text(encoding="utf-8").splitlines()]
         self.assertEqual(owners, [VERIFICATION_NAME])
@@ -272,10 +305,17 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
              "cache-media-and-network-performance.md", "### 筛选、排序、计数与截断按查询语义排列"),
             (VERIFICATION, "### 组件挂载与配置消费",
              "database-transaction-governance.md", "### 查询投影与局部写入命令"),
+            (VERIFICATION, "### 共同步骤与提交范围",
+             "durable-operation-governance.md", "### 完整结果集合一起发布或撤回"),
+            (VERIFICATION, "### 原样保存前后的有效结果",
+             "database-transaction-governance.md", "## 5. 配置冲突同时比较值与语义来源"),
+            (VERIFICATION, "### 隐式依赖保留资源来源",
+             "derived-artifact-governance.md", "### 活动读取缓存必须覆盖它实际返回的全部事实"),
         ):
             with self.subTest(anchor=anchor, owner=owner):
                 boundary = section(source, anchor).split("\n### ", 1)[0]
-                self.assertIn(f"`{owner}` 的“{heading.removeprefix('### ')}”", boundary)
+                title = heading.split(". ", 1)[1] if heading.startswith("## ") else heading[4:]
+                self.assertIn(f"`{owner}` 的“{title}”", boundary)
                 self.assertEqual(
                     [name for name, text in methods.items() if heading in text.splitlines()],
                     [owner],
@@ -370,6 +410,8 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
             "普通成功用例不要求故障注入计数",
             "正式 runner 的退出码、未处理异常和 teardown 后的迟到回调",
             "断言全部通过但退出非零或存在未处理异步错误时，该次验证仍失败",
+            "与预定注入操作、阶段和恢复断言相符", "其它任务的异常单独归因",
+            "保留断言结果和清理结果", "归属不明时不宣告通过",
             "`root-cause-remediation.md`", "平台与生命周期",
             "不能忽略错误或修改无关产品行为")
 
