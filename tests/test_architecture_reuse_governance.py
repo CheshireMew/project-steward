@@ -43,18 +43,56 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
         output = section(VERIFICATION, "## 8. 输出")
         methods = {p.name: p.read_text(encoding="utf-8").splitlines()
                    for p in REFERENCES.glob("*.md")}
+        self.assertIn("未执行的行为保持待验证", plan)
+        rows = [line.strip("|").split("|") for line in plan.splitlines() if line.startswith("| ")]
         for trigger, topic, evidence in (
             ("多处决定同一规则", "同一规则在不同入口的行为对照", "首次分歧"),
+            ("同一记录合并新信息后可能触发动作", "记录变化与业务决定", "记录变化与新增动作"),
+            ("多个入口共用查询", "查询范围的交集与差集", "查询命中与排除"),
+            ("拆分后新增实例属性或委托成员", "装配后的成员解析", "装配后的调用目标"),
             ("移动协作者", "协作者的绑定时机", "实际接收者"),
+            ("拆分界面组件或统一控件配置来源", "组件挂载与配置消费", "控件交互与实际提交"),
             ("合并在途工作", "共享任务与订阅的同键交接", "同键交接和关闭结果"),
         ):
             heading = "### " + topic
             with self.subTest(topic=topic):
-                self.assertIn(trigger, plan)
+                targets = [target.strip() for condition, target in rows if condition.strip() == trigger]
+                self.assertEqual(targets, [topic])
                 self.assertEqual(checks.splitlines().count(heading), 1)
                 self.assertEqual([name for name, lines in methods.items() if heading in lines],
                                  [VERIFICATION_NAME])
                 self.assertIn(evidence, output)
+
+    def test_record_merge_checks_decisions_even_when_the_flag_is_unchanged(self) -> None:
+        body = section(VERIFICATION, "### 记录变化与业务决定").split("\n### ", 1)[0]
+        self.assert_details(body,
+            "合并前后的事实、业务决定和已经生效的动作", "原标记保持不变",
+            "从正式入口建立记录", "重放相同输入", "补充不影响决定的信息",
+            "足以改变决定的新证据", "重放该证据", "新增动作及执行次数",
+            "纯记录合并不引入处置流程")
+
+    def test_query_comparison_distinguishes_overlap_from_equivalence(self) -> None:
+        body = section(VERIFICATION, "### 查询范围的交集与差集").split("\n### ", 1)[0]
+        self.assert_details(body,
+            "单个状态", "共同命中、仅一方命中、双方都不命中", "按约定可能出现的组合",
+            "漏用或误加条件", "同一批数据从各入口查询", "按记录标识核对命中与排除")
+
+    def test_member_resolution_covers_shadowing_after_injection(self) -> None:
+        body = section(VERIFICATION, "### 装配后的成员解析").split("\n### ", 1)[0]
+        self.assert_details(body,
+            "实例属性、本类与继承方法、委托方法和回调绑定", "查找顺序", "遮蔽",
+            "不同接收者上的同名成员", "完成注入和注册后", "调用方实际使用的路径",
+            "实际接收者和执行结果")
+
+    def test_component_extraction_and_settings_adoption_have_separate_triggers(self) -> None:
+        body = section(VERIFICATION, "### 组件挂载与配置消费").split("\n### ", 1)[0]
+        mounting, settings = body.split("统一控件配置来源时")
+        self.assert_details(mounting,
+            "拆分组件时", "模板容器", "用户实际使用的父页面",
+            "实际挂载、可见并可操作", "交互核对接收者和结果")
+        self.assert_details(settings,
+            "权威来源的默认值或边界", "未设置时的初值、已有显式值和边界约束",
+            "实际提交内容", "替换响应只能证明", "仅拆组件时不额外变更配置")
 
     def test_rule_comparison_links_each_special_case_to_its_owner(self) -> None:
         body = section(VERIFICATION, "### 同一规则在不同入口的行为对照").split("\n### ", 1)[0]
@@ -225,16 +263,19 @@ class ArchitectureReuseGovernanceTests(unittest.TestCase):
 
     def test_projection_and_unconfirmed_submission_checks_reach_unique_owners(self) -> None:
         methods = {path.name: path.read_text(encoding="utf-8") for path in REFERENCES.glob("*.md")}
-        for anchor, owner, heading in (
-            ("### Repository 边界按聚合所有权验收", "database-transaction-governance.md",
-             "### 查询投影与局部写入命令"),
-            ("### 多入口操作共享一份绑定与请求收口", "durable-operation-governance.md",
-             "### 客户端未确认提交与服务端接受分开"),
+        for source, anchor, owner, heading in (
+            (ARCHITECTURE, "### Repository 边界按聚合所有权验收",
+             "database-transaction-governance.md", "### 查询投影与局部写入命令"),
+            (ARCHITECTURE, "### 多入口操作共享一份绑定与请求收口",
+             "durable-operation-governance.md", "### 客户端未确认提交与服务端接受分开"),
+            (VERIFICATION, "### 查询范围的交集与差集",
+             "cache-media-and-network-performance.md", "### 筛选、排序、计数与截断按查询语义排列"),
+            (VERIFICATION, "### 组件挂载与配置消费",
+             "database-transaction-governance.md", "### 查询投影与局部写入命令"),
         ):
-            with self.subTest(owner=owner):
-                boundary = ARCHITECTURE.split(anchor, 1)[1].split("\n### ", 1)[0]
-                self.assertIn(f"`{owner}`", boundary)
-                self.assertIn(heading.removeprefix("### "), boundary)
+            with self.subTest(anchor=anchor, owner=owner):
+                boundary = section(source, anchor).split("\n### ", 1)[0]
+                self.assertIn(f"`{owner}` 的“{heading.removeprefix('### ')}”", boundary)
                 self.assertEqual(
                     [name for name, text in methods.items() if heading in text.splitlines()],
                     [owner],
